@@ -173,8 +173,10 @@ th{color:var(--sub);font-weight:500;font-size:13px}
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 textarea{width:100%;min-height:80px;border:0;background:var(--g);border-radius:12px;padding:10px;font-size:12px;font-family:ui-monospace,monospace}
 /* tabbar */
+.chl{max-height:60vh;overflow:auto;margin-top:12px}.chv{padding:12px 0;border-top:1px solid var(--line)}.chv:first-child{border-top:0}.chh{display:flex;gap:8px;align-items:baseline}.chh b{font-size:16px}.chh span{color:var(--sub);font-size:13px}.chh em{font-style:normal;font-size:11px;font-weight:700;color:#f04452}.chv ul{margin:6px 0 0;padding-left:18px}.chv li{font-size:14px;line-height:1.55;color:var(--ink2,#333);margin:2px 0}
+.tdot{position:absolute;top:1px;left:calc(50% + 7px);width:8px;height:8px;border-radius:50%;background:#f04452;border:1.5px solid #fff}
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:30}
-.tabbar button{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#b0b8c1;font-weight:500}
+.tabbar button{position:relative;flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#b0b8c1;font-weight:500}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .tabbar button.on{color:var(--ink)}
 /* feed */
@@ -1221,6 +1223,8 @@ function afterSeason(res){
   res.before=progress();res.o1=curOvr();res.grow=p.lastGrow;
   driftTeams();
   if(p.sus)p.sus=false;
+  try{const ev=allStarWeekend(res);if(ev)q.push(ev)}catch(e){}
+  try{rivalResult(res,q)}catch(e){}
   try{res.hl.filter(h=>h.kind==='40'||h.kind==='hi').slice(0,1).forEach(h=>{snsPost('big',{opp:h.opp,pts:h.pts,team:res.team,lg:res.lg,pose:h.pts>=40?'dunk':'shoot'});snsScene('big',`${h.pts}점 경기`,{team:res.team,lg:res.lg,pose:'shoot'})});
     res.cuts.forEach(c=>{if(c.kind==='champ'){snsPost('champ',{fin:c.fin,team:c.team,lg:c.lg});snsScene('champ',`${c.fin} 우승`,{team:c.team,lg:c.lg,pose:'dunk'})}if(c.kind==='mvp'){snsPost('mvp',{team:res.team,lg:res.lg});snsScene('mvp','MVP 수상',{team:res.team,lg:res.lg,pose:'mvp'})}});
     [].forEach(a=>{snsPost('award',{aw:a,title:/올스타/.test(a)?'올스타':/수비/.test(a)?'수비상':/신인/.test(a)?'신인상':/득점왕/.test(a)?'득점왕':'수상',team:res.team,lg:res.lg});snsScene('award',a,{team:res.team,lg:res.lg,pose:'trophy'})})}catch(e){}
@@ -1257,9 +1261,81 @@ function afterSeason(res){
   try{const p2=G.p,LG2=L[p2.lg];if(LG2.pro&&p2.rep>=18&&(p2.yrs<=1||R()<.35)){const o2=curOvr(),lgs=['NBA','EURO','ACB','BSL','CBA','LNB','LBA','BBL','NBL','BL','KBL','PBA','GL'].filter(l=>o2>=L[l].str-6),lg2=pick(lgs.length?lgs:[p2.lg]),tm=pick(T[lg2].filter(t=>t!==p2.team)),y2=ri(2,4);
     snsPost('rumor',{team:tm,lg:lg2,txt:pick([`🚨 트레이드 찌라시: ${tm}가 ${p2.name} 영입을 두고 ${p2.team}와 대화 중. 아직 초기 단계 👀`,`소식통에 따르면 ${tm}가 ${p2.name}에게 ${y2}년 계약을 준비 중. 오프시즌이 뜨거워질 듯 🔥`,`${p2.team}, ${p2.name} 트레이드 문의를 받았다는 소식. 구단은 "팔 생각 없다"는 입장 🤐`,`리그 관계자: "${tm}가 ${p2.name}를 1순위 타깃으로 올려 뒀다." 계약 만료를 앞두고 여러 팀이 지켜보는 중 👀`])})}}catch(e){}
   try{const pre=pick(['newkit','train','home','travel']);snsPost(pre);snsPost(pick(['train','fanmeet','street','travel'].filter(x=>x!==pre)));if(R()<.5)snsPost(pick(['train','home','fanmeet'].filter(x=>x!==pre)))}catch(e){}
+  try{const rv=rivalNew();if(rv)q.push(rv)}catch(e){}
   if(R()<.18&&LG.pro&&p.age<30&&!q.some(e=>e.type==='choice'))q.push(turningPoint());
   G.year++;
   G.q=q.concat(G.q);save();
+}
+/* 받침에 맞는 조사 (한글이 아니면 받침 없는 쪽) */
+const JO=(w,a,b)=>{const c=String(w).trim().slice(-1).charCodeAt(0);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)};
+/* ---------- 올스타 위크엔드 ---------- */
+function allStarWeekend(res){
+  const p=G.p,en=res.entry;if(!en||!(en.aw||[]).includes('올스타')||!L[en.lg].pro)return null;
+  const nba=en.lg==='NBA',x=p.x,dn=nba?'슬램덩크 콘테스트':'덩크 콘테스트';
+  G.asCtx={lg:en.lg,team:en.team,y:G.year,nba,dn};
+  const opts=[{act:'asdunk',label:`${dn} 출전`,sub:`점프력 ${x.jmp} · 결승에서 덩크를 직접 골라요`},{act:'as3',label:'3점슛 콘테스트 출전',sub:`3점슛 ${x.three} · 다섯 개 랙, 머니볼은 2점`},{act:'asrest',label:'쉬기',sub:'올스타전만 뛰고 몸을 아껴요'}];
+  return{type:'choice',eye:'올스타 위크엔드',t:'올스타에 뽑혔어요\n토요일 이벤트에 나갈까요?',x:`${lgName(en.lg)} 올스타 위크엔드에 초대받았어요. 덩크나 3점 콘테스트에서 이기면 평판과 상금을 받아요.`,opts};
+}
+const DUNKS=[
+  {k:'safe',n:'원핸드 리버스 덩크',d:.5,lo:43,hi:46},
+  {k:'mid',n:'360 토마호크',d:1,lo:46,hi:49},
+  {k:'btl',n:'비트윈 더 레그스',d:1.5,lo:48,hi:50},
+  {k:'ft',n:'자유투 라인 덩크',d:2,lo:49,hi:50}];
+function dunkOk(d){const j=G.p.x.jmp||50;return clamp(.97-d.d*.22+(j-80)*.012,.08,.98)}
+function dunkFinal(){
+  const c=G.asCtx||{},p=G.p,r1=clamp(Math.round(38+(p.x.jmp-70)*.35+rf(-3,4)),30,50);c.r1=r1;
+  c.opp=pick(['자이언','잭','드숀','맥','오비','아론','제일런'])+' '+pick(['맥클렁','고든','존스','윌리엄스','밀러','브라운']);c.oppS=ri(44,49);
+  return{type:'choice',eye:c.dn+' · 결승',t:`1라운드 ${r1}점\n결승 마지막 덩크예요`,x:`${JO(c.opp,'이','가')} ${c.oppS}점을 먼저 찍었어요. 어려운 덩크일수록 점수는 높지만 실패할 수 있어요.`,
+    opts:DUNKS.map(d=>({act:'dunkgo',k:d.k,label:d.n,sub:`성공 확률 약 ${Math.round(dunkOk(d)*100)}% · ${d.lo}~${d.hi}점`}))};
+}
+function contestWin(name,cap,rep,cash){const c=G.asCtx||{},p=G.p,last=p.log[p.log.length-1];
+  if(last&&last.lg===c.lg){last.aw=last.aw||[];if(!last.aw.includes(name))last.aw.push(name)}
+  repAdd(p,rep);p.cash=(p.cash||0)+cash;
+  try{snsPost('contest',{team:c.team,lg:c.lg,title:name,cap,pose:/덩크/.test(name)?'dunk':'shoot'});snsScene('award',name,{team:c.team,lg:c.lg,pose:/덩크/.test(name)?'dunk':'shoot'})}catch(e){}
+  G.q.unshift({type:'cut',cut:{kind:'award',award:name,lg:c.lg,team:c.team,year:c.y}})}
+function dunkResult(o){
+  const c=G.asCtx||{},p=G.p,d=DUNKS.find(z=>z.k===o.k)||DUNKS[0];
+  if(R()<dunkOk(d)){const sc=ri(d.lo,d.hi);
+    if(sc>c.oppS||sc===c.oppS&&R()<.5){const name=c.dn+' 우승';contestWin(name,`🏆 ${p.name}, ${d.n}로 ${sc}점! ${name}.`,4,c.nba?.3:.05);
+      return{type:'info',eye:c.dn,t:`${d.n}\n${sc}점, 우승!`,x:`관중석이 뒤집어졌어요. ${c.opp}(${c.oppS}점)${JO(c.opp,'을','를').slice(c.opp.length)} 꺾고 트로피를 들었어요.`,feed:makeFeed(['contestWin','contestWin','contestWin'],{n:p.name,t:p.team},c.lg)}}
+    repAdd(p,1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}, ${d.n} ${sc}점. 아쉽게 준우승 🥈`})}catch(e){}
+    return{type:'info',eye:c.dn,t:`${d.n}\n${sc}점, 준우승`,x:`덩크는 성공했지만 ${c.opp}의 ${c.oppS}점을 넘지 못했어요.`,feed:makeFeed(['contestLose','contestLose'],{n:p.name,t:p.team},c.lg)}}
+  repAdd(p,-1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}의 ${d.n}, 림에 맞고 튕겨 나왔다 😱 벌써 밈이 도는 중`})}catch(e){}
+  return{type:'info',eye:c.dn,t:`${d.n}\n실패…`,x:`공이 림을 맞고 튕겨 나왔어요. ${JO(c.opp,'이','가')} 우승했고, 실패 장면은 벌써 밈이 됐어요.`,feed:makeFeed(['contestFail','contestFail','contestFail'],{n:p.name,t:p.team},c.lg)};
+}
+function threeContest(){
+  const c=G.asCtx||{},p=G.p,t3=p.x.three||50,pr=clamp(.34+(t3-60)*.013,.2,.84);
+  const round=()=>{let s=0;for(let r=0;r<5;r++)for(let b=0;b<5;b++)if(R()<pr)s+=(b===4||r===4)?2:1;return s};
+  const r1=round(),cut=ri(19,23);
+  const opp=pick(['스테판','데빈','데이미언','클레이','타이리스','버디'])+' '+pick(['힐드','부커','릴라드','톰프슨','할리버튼','커리']);
+  if(r1<cut){repAdd(p,1);return{type:'info',eye:'3점슛 콘테스트',t:`1라운드 ${r1}점\n결승 진출 실패`,x:`결승 커트라인은 ${cut}점이었어요. 내년에 다시 도전해요.`,feed:makeFeed(['contestLose','contestLose'],{n:p.name,t:p.team},c.lg)}}
+  const f=round(),os=ri(21,28);
+  if(f>os||f===os&&R()<.5){const name='3점슛 콘테스트 우승';contestWin(name,`🎯 ${p.name}, 결승 ${f}점! 3점슛 콘테스트 우승.`,3,c.nba?.25:.04);
+    return{type:'info',eye:'3점슛 콘테스트',t:`결승 ${f}점\n우승!`,x:`1라운드 ${r1}점으로 결승에 올라 ${opp}(${os}점)${JO(opp,'을','를').slice(opp.length)} 꺾었어요. 마지막 머니볼 랙이 승부를 갈랐어요.`,feed:makeFeed(['contestWin','contestWin','contestWin'],{n:p.name,t:p.team},c.lg)}}
+  repAdd(p,1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}, 3점슛 콘테스트 결승 ${f}점. 준우승 🥈`,pose:'shoot'})}catch(e){}
+  return{type:'info',eye:'3점슛 콘테스트',t:`결승 ${f}점\n준우승`,x:`1라운드 ${r1}점으로 결승에 올랐지만 ${JO(opp,'이','가')} ${os}점으로 우승했어요.`,feed:makeFeed(['contestLose','contestLose'],{n:p.name,t:p.team},c.lg)};
+}
+/* ---------- 라이벌 ---------- */
+function rivalNew(){
+  const p=G.p,LG=L[p.lg];if(p.rival||!LG||!LG.pro||p.age>31||R()>.28)return null;
+  const o=curOvr(),teams=T[p.lg].filter(t=>t!==p.team);if(!teams.length)return null;
+  const nat=p.lg==='NBA'||p.lg==='GL'?'US':(LG.c&&['KR','JP','CN'].includes(LG.c)?LG.c:'US');
+  const rv={name:natName(nat),team:pick(teams),lg:p.lg,pos:p.pos,o:clamp(o+ri(-1,3),40,99),age:clamp(p.age+ri(-3,2),19,36),w:0,l:0,n:0};
+  p.rival=rv;
+  try{snsPost('rival',{team:rv.team,lg:rv.lg,cap:`👀 리그 관계자: "${rv.team}의 ${JO(rv.name,'과','와')} ${p.name}, 올 시즌 같은 ${POSN[p.pos]||p.pos} 최고 자리를 두고 붙는다." 팬들은 벌써 편 가르는 중 🔥`})}catch(e){}
+  return{type:'info',eye:'라이벌 등장',t:`${rv.team}의\n${rv.name}`,x:`같은 포지션(${POSN[p.pos]||p.pos}) · 만 ${rv.age}세 · OVR ${rv.o}. 언론이 둘을 비교하기 시작했어요. 다음 시즌 득점에서 이기면 평판이 오르고, 지면 떨어져요. 3시즌 동안 맞붙어요.`,feed:makeFeed(['rivalNew','rivalNew','rivalNew'],{n:p.name,t:rv.team},p.lg)};
+}
+function rivalResult(res,q){
+  const p=G.p,rv=p.rival,en=res.entry;if(!rv||!en)return;
+  if(en.lg!==rv.lg||!en.gp){if(en.lg!==rv.lg){q.push({type:'info',eye:'라이벌',t:'라이벌 관계가\n흐지부지됐어요',x:`리그가 달라지면서 ${JO(rv.name,'과','와')}의 비교도 끝났어요. 최종 ${rv.w}승 ${rv.l}패.`});p.rival=null}return}
+  const o=+en.ovr||curOvr(),rp=Math.max(2,+(en.ppg+(rv.o-o)*.9+gauss()*2.6).toFixed(1));
+  rv.n++;const win=en.ppg>rp;win?rv.w++:rv.l++;
+  repAdd(p,win?3:-2);
+  try{snsPost('rival',{team:rv.team,lg:rv.lg,cap:win?`📊 ${p.name} ${en.ppg}점 vs ${rv.name} ${rp}점. 올 시즌 라이벌 대결은 ${p.name} 승! (통산 ${rv.w}승 ${rv.l}패)`:`📊 ${rv.name} ${rp}점 vs ${p.name} ${en.ppg}점. 이번 시즌은 ${JO(rv.name,'이','가')} 앞섰다 (통산 ${rv.w}승 ${rv.l}패)`})}catch(e){}
+  rv.o=clamp(rv.o+(rv.age<=25?ri(0,4):ri(-1,2))-(rv.age>=31?ri(1,3):0),40,99);rv.age++;
+  const done=rv.n>=3;
+  q.push({type:'info',eye:`라이벌전 ${rv.n}시즌째`,t:win?`${JO(rv.name,'을','를')}\n눌렀어요`:`${rv.name}에게\n밀렸어요`,x:`평균 득점 ${en.ppg} vs ${rp}. 통산 ${rv.w}승 ${rv.l}패.${done?(rv.w>rv.l?' 3년 라이벌전은 내 승리로 끝났어요. 평판이 크게 올랐어요.':rv.w<rv.l?' 3년 라이벌전은 결국 졌어요.':''):' 다음 시즌에도 이어져요.'}`,feed:makeFeed(win?['rivalWin','rivalWin','rivalWin']:['rivalLose','rivalLose','rivalLose'],{n:p.name,t:rv.name},p.lg)});
+  if(done){if(rv.w>rv.l)repAdd(p,4);p.rivals=(p.rivals||[]).concat([{name:rv.name,team:rv.team,w:rv.w,l:rv.l}]).slice(-6);p.rival=null}
 }
 function turningPoint(){
   return{type:'focus',eye:'육성 방향 전환점',t:'코치가 육성 방향을\n바꿔 보자고 해요',x:'키우고 싶은 능력 두 가지를 다시 골라요. 지금 방향을 그대로 둬도 돼요.'};
@@ -1337,6 +1413,10 @@ function act(o){
      break;
    case 'stay':break;
    case 'spon':p.spons=p.spons||[];p.spons.push({cat:o.cat,b:o.b,pay:o.pay,yrs:o.yrs});toast(`${o.b}와 ${o.yrs}년 광고 계약`);break;
+   case 'asdunk':G.q.unshift(dunkFinal());break;
+   case 'dunkgo':G.q.unshift(dunkResult(o));break;
+   case 'as3':G.q.unshift(threeContest());break;
+   case 'asrest':break;
    case 'skipdraft':G.p.drafted=1;if(G.p.yrs<=0)G.p.yrs=1;break;
    case 'draft':startDraft(o.lg);break;
    case 'offers':G.q.unshift(...freeAgency());break;
@@ -2024,8 +2104,7 @@ function moreAwards(aw,c){
   if(bpg>=2.2&&R()<.4)aw.push('블록왕');
   if(aw.includes('올스타')){
     if(R()<.1+Math.max(0,lvl-8)*.02)aw.push('올스타전 MVP');
-    if(x.three>=84&&R()<.1+(x.three-84)*.02)aw.push('3점슛 콘테스트 우승');
-    if(x.jmp>=84&&p.age<=27&&R()<.1+(x.jmp-84)*.02)aw.push(nba?'슬램덩크 콘테스트 우승':'덩크 콘테스트 우승');
+    /* 덩크·3점 콘테스트는 올스타 위크엔드 이벤트에서 직접 골라 나가요 */
   }
   if(nba&&lvl>9&&rank<=8&&R()<.08)aw.push('NBA컵 MVP');
   if(nba&&po&&(champ||po.series.length>=4)&&po.series.length>=3&&role==='에이스'&&R()<.55)aw.push('컨퍼런스 파이널 MVP');
@@ -2127,6 +2206,8 @@ const SNSP={
  draft:{t:'드래프트',c:(n,t,x)=>`${x.pick}순위로 ${n} 선수를 지명했습니다.`,pose:'driveW',cat:['rookie','move']},
  hwg:{t:'계약 임박',c:(n,t,x)=>`🚨 HERE WE GO! ${n}, ${t}와 ${x.yrs}년 계약에 합의했다. 서류 작업과 메디컬만 남았다 🏀✨`,pose:'driveW',cat:['move','move','good'],by:'ins'},
  rumor:{t:'속보',c:(n,t,x)=>x.txt||`🔥 ${n}, ${t} 이적설 급부상. 구단 관계자 "진지하게 관심 있다". 다른 팀들도 상황을 지켜보는 중.`,pose:'driveR',cat:['move','good'],by:'ins'},
+ contest:{t:'올스타 위크엔드',c:(n,t,x)=>x.cap||`${n}, 올스타 위크엔드 출전!`,pose:'dunk',cat:['good','big'],by:'lg'},
+ rival:{t:'라이벌',c:(n,t,x)=>x.cap||`${n} vs 라이벌, 올 시즌의 승자는?`,pose:'driveR',cat:['good','big'],by:'ins'},
  official:{t:'공식 발표',c:(n,t,x)=>`[공식] ${t}, ${n} 영입 발표. 계약 기간 ${x.yrs}년.`,pose:'driveW',cat:['move','good'],by:'lg'}
 };
 const ACCT={ins:{h:'court.insider',n:'코트 인사이더 · 이적 소식',c:['#e11d48','#111111']},lg:{h:'leaguewire',n:'리그와이어 · 공식 발표',c:['#1d4ed8','#ffffff']}};
@@ -2175,7 +2256,7 @@ function sprLoadURL(u){return new Promise(r=>{const im=new Image();im.onload=()=
 const SNSI={heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',cm:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.3-6.5L21 4l-1.2 4.3A8 8 0 0 1 20 12z"/></svg>',rp:'<svg viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>',sh:'<svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>',bm:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'};
 function storyPeople(){const p=G.p,ns=rosterNames(p.lg,p.team).filter(n=>n!==p.name).slice(0,4);return ns.map((n,i)=>({n,i}))}
 function tabSNS(){
-  const s=snsInit(),p=G.p;
+  const s=snsInit(),p=G.p;setTimeout(()=>{if(s.seen!==s.seq){s.seen=s.seq;save()}},0);
   if(!s.posts.some(x=>x.team===p.team)){snsPost('welcome');snsScene('join',`${p.team} 입단`);save()}
   if(!s.referencePhotosAdded){
     snsPost('train',{photo:0,title:'훈련 현장',cap:'시즌 준비는 코트에서부터. 오늘도 한 단계 더 올라간다. 🏀'});
@@ -2683,6 +2764,12 @@ function renderORes(e){
   return head(`${d.team} · ${lgName(d.lg)}`,`${d.w}승 ${d.l}패,\n리그 ${d.rank}위`,`시즌 전 예상 ${d.pre}위`)+`<div class="card">${rows([['플레이오프',d.po],['구단 수익',`${d.profit>=0?'+':''}${won(d.profit)}`,d.profit>=0?'blue':''],['내 몫',`${d.profit>=0?'+':''}${won(d.profit*d.share)}`],['구단 가치',`${won(d.val)} (${d.dval>=0?'+':''}${won(d.dval)})`],['팬 지지도',`${d.fans} / 100`]])}</div>`+(e.feed?`<div class="card"><div class="ch"><h2>반응</h2></div>${feedHTML(e.feed)}</div>`:'')+`${d.feat?`<div class="card"><div class="ch"><h2>시즌 빅매치</h2></div><div class="r"><span>vs ${esc(d.feat.opp)}</span><b>${d.feat.a} : ${d.feat.b} ${d.feat.win?'승':'패'}</b></div><button class="btn sec" id="owatch" style="margin-top:10px">구단주석에서 경기 보기</button></div>`:''}<div class="ctaw"><button class="btn" id="ok">확인</button></div>`;
 }
 Object.assign(KO,{
+ contestWin:[['올스타 위크엔드 주인공은 {n}','극찬'],['이거 보려고 토요일 밤 샜다','훈훈'],['올해 하이라이트 1번은 정해졌다','극찬'],['{t} 팬들 오늘 잠 못 잔다 ㅋㅋ','웃김'],['클립 벌써 조회수 터짐','정보'],['심사위원 전원 만점 실화냐','극찬']],
+ contestLose:[['준우승도 잘한 거다','훈훈'],['내년엔 우승 각','기대'],['아깝다 진짜','걱정'],['결승까지 간 것만 해도 대단','훈훈']],
+ contestFail:[['림이 이겼다 ㅋㅋㅋ','웃김'],['이 장면 1년 내내 돌 듯','웃김'],['도전 정신은 인정','훈훈'],['안전하게 갔으면 우승이었는데','분석'],['짤 저장 완료','웃김']],
+ rivalNew:[['드디어 라이벌 구도 나왔다','기대'],['둘 중 누가 위냐 투표 가자','분석'],['{t} 쪽이 한 수 위 아님?','비판'],['이런 거 있어야 리그가 재밌지','기대'],['{n} 자존심 걸렸다','분석']],
+ rivalWin:[['라이벌전은 {n} 승','극찬'],['{t} 팬들 조용하네 ㅋㅋ','웃김'],['비교 대상이 아니었음','극찬'],['이제 누가 위인지 확실해짐','분석']],
+ rivalLose:[['이번엔 {t}가 위였다','분석'],['{n} 자존심 상했겠다','걱정'],['내년에 갚아 주면 됨','기대'],['라이벌한테 밀리는 건 좀...','비판']],
  ownerNew:[['{n} 구단주 취임 실화냐','극찬'],['선수 출신 구단주라니 기대된다','기대'],['돈은 좀 쓰려나','분석'],['{t} 드디어 제대로 된 주인 만났다','훈훈'],['선수 때처럼 이기는 문화 만들어 주세요','기대']],
  ownerGood:[['구단주 잘 만나니까 팀이 달라지네','극찬'],['{t} 요즘 경기 볼 맛 난다','훈훈'],['프런트 일 잘한다','분석'],['이대로만 가자','기대'],['직관 표 구하기가 힘들어졌다','정보']],
  ownerMid:[['애매한 시즌. 투자 좀 더 하자','분석'],['플레이오프 문턱에서 아쉽다','걱정'],['구단주가 결단 내릴 때다','분석'],['나쁘진 않은데 설레진 않는다','분석']],
@@ -4249,11 +4336,29 @@ function bindSummary(){$('#shback').onclick=closeSheet;$('#shgo').onclick=()=>{c
 function openSheet(html,bind){const s=$('#sheet');s.innerHTML=`<div class="dim"></div><div class="sh">${html}</div>`;s.classList.add('on');s.querySelector('.dim').onclick=closeSheet;bind&&bind()}
 function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML=''}
 
+/* ---------- 업데이트 내역 ---------- */
+const CHANGES=[
+ ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드 이벤트: 덩크 콘테스트(결승 덩크를 직접 고름)나 3점슛 콘테스트에 나갈 수 있어요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가']],
+ ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
+ ['1.7','11월 22일',['난이도 완화: 80까지는 잘 크고, 90 초중반부터 어려워져요','숨은 세대급 재능(약 3%)은 OVR 99까지 갈 수 있어요','드래프트 지명이 쉬워졌어요','훈련비가 시즌마다 조금씩 올라요','평판은 높을수록 덜 오르고, 활약이 없으면 식어요. 연봉·출전 시간에 더 크게 반영돼요','노화가 2살쯤 늦게 시작돼요','중계 건너뛰기 누르면 승부처 선택도 자동으로 넘어가요','중계·SNS 영어 문구를 한글로']],
+ ['1.6','11월 21일',['장비는 농구화만, 활약하면 시그니처 농구화가 버전별로 나와요','리그 6개 추가: 스페인 ACB, 튀르키예 BSL, 프랑스 LNB, 이탈리아 LBA, 독일 BBL, 필리핀 PBA','시즌 결산에 MVP 투표 순위·개인 순위, 베스트 5, 시즌 합계·3점슛 개수, 실제 NBA 신기록 표시','명예의 전당 베스트 5 (역대·오늘)','개인 수상은 정규리그 MVP·파이널 MVP만 남기고 나머지는 시즌 결산에 표시','감독·구단주 모드 제거 (선수 커리어에 집중)','스카우트 평가 표시 제거','상점 훈련과 사치품이 시즌마다 랜덤으로 들어와요']],
+ ['1.5','11월 19일',['3D 중계 새 기술: 크로스오버, 풀업 점퍼, 턴어라운드 페이더웨이, 플로터, 핑거롤, 리버스·유로스텝 레이업, 앵클브레이커, 뱅크슛','덩크가 더 화끈하게: 윈드밀·토마호크, 림 잡기, 백보드 흔들림, 관중 함성','자유투는 자유투 라인에서, 득점 장면마다 기술 이름 표시','늦게 터지는 선수·기대만큼 못 크는 선수 추가, 노력에 따라 잠재력이 변해요','수비 리바운드 뒤 공격권이 바로 넘어가요, 버저비터는 림까지 따라가요']],
+ ['1.4','11월 18일',['3D 중계 추가: 2K 느낌 카메라, 3D 선수, 드리블·슛·덩크·블록·리바운드','모션캡처 기반 동작, 패스·리바운드 물리, 림·백보드 튕김','포스트업, 스텝백, 헤지테이션, 페이크, 파울과 자유투','사치품 14종 추가, 노화 방지 아이템은 랜덤 입고','약한 리그 성과는 레거시·드래프트에서 할인']],
+ ['1.3','11월 17일',['최고 OVR 99, 고졸 NBA 드래프트 직행','드래프트 순위에 잠재력·나이·대학 수상 반영','NBA MVP 별도 표기, 파이널 MVP 트로피 장면','이적 발표를 HERE WE GO 인스타 게시물로','헤어·수염 추가, 수염 숱 조절','농구 용어 옆 ? 버튼으로 뜻 보기','원화로 통일, NBA 연봉을 실제 기준으로','포지션·체격에 따라 능력치 한계가 달라요']],
+ ['1.0','11월 16일',['벤치에서 반지까지 출시','모두가 함께 보는 명예의 전당과 랭킹','커리어가 끝나면 인생 주마등 장면','유니폼에 팀 이름·등번호·로고']]
+];
+const CH_LATEST=CHANGES[0][0];
+function chSeen(){try{return localStorage.getItem('b2r_chv')}catch(e){return CH_LATEST}}
+function chMark(){try{localStorage.setItem('b2r_chv',CH_LATEST)}catch(e){}}
+function changesSheet(){return `<b class="big">업데이트 내역</b><div class="chl">${CHANGES.map(([v,d,list],i)=>`<div class="chv"><div class="chh"><b>v${v}</b><span>${d}</span>${i===0?'<em>최신</em>':''}</div><ul>${list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div><button class="btn" id="chok" style="margin-top:14px">확인</button>`}
+function openChanges(){chMark();openSheet(changesSheet(),()=>{$('#chok').onclick=()=>{closeSheet();render()}})}
+
 /* ---------- main tabs ---------- */
 function tabbar(){
   const sns=!G.coach&&!G.owner;const t=[['home','홈'],['feed',sns?'인스타':'반응'],['season','시즌'],['player','선수'],['rec','기록']];
   const ic={home:ICON.home,feed:sns?ICON.cam:ICON.chat,season:ICON.cal,player:ICON.user,rec:ICON.chart};
-  return `<nav class="tabbar">${t.map(([k,n])=>`<button class="${ui.tab===k?'on':''}" data-tab="${k}">${ic[k]}<span>${n}</span></button>`).join('')}</nav>`;
+  const S=G.sns,newSns=sns&&S&&ui.tab!=='feed'&&(S.seq||0)>(S.seen||0);
+  return `<nav class="tabbar">${t.map(([k,n])=>`<button class="${ui.tab===k?'on':''}" data-tab="${k}">${ic[k]}<span>${n}</span>${k==='feed'&&newSns||k==='rec'&&chSeen()!==CH_LATEST?'<i class="tdot"></i>':''}</button>`).join('')}</nav>`;
 }
 function renderTab(){
   let h=`<div class="bar0"><b>${{home:G.owner?'구단주':G.coach?'지도자':'시즌',feed:!G.coach&&!G.owner?'인스타':'반응',season:'시즌 기록',player:'선수',rec:'기록'}[ui.tab]}</b></div>`;
@@ -4527,7 +4632,7 @@ function tabRec(){
   {const lg=legacyOf(p);h+=`<div class="card"><div class="ch"><h2>명예의 전당 · 영구결번</h2><span class="sub">은퇴하면 결정돼요</span></div>${p.legacyDone?((p.hof||[]).map(x=>`<p class="li0">🏛️ ${esc(x.n)} 헌액</p>`).join('')+(p.retNum||[]).map(r=>`<p class="li0">👕 ${esc(r.team)} #${r.num} 영구결번</p>`).join('')||'<p class="sub">헌액 · 영구결번 없음</p>'):`${rows([['명예의 전당 전망',lg.hof.length?lg.hof.map(x=>x.n.replace('네이스미스 농구 ','')).join(', '):'아직 부족해요'],['영구결번 전망',lg.ret.length?lg.ret.map(r=>r.team).join(', '):'아직 없어요']])}`}</div>`}
   if(p.nt.medals.length)h+=`<div class="card"><div class="ch"><h2>국가대표 메달</h2></div>${p.nt.medals.map(x=>`<p class="li0">${flag(p.nat)} ${esc(x)}</p>`).join('')}</div>`;
   h+=`<div class="card"><div class="ch"><h2>명예의 전당</h2><span class="sub">이 기기</span></div>${hof.length?hof.map((e,i)=>`<div class="rank"><b class="no">${i+1}</b><div>${bustImg({...e.a,num:e.num,nat:e.nat,pos:e.pos,name:e.name},40)}</div><div class="f1"><b>${esc(e.name)}</b><span>${e.pos} · ${flag(e.nat)} · ${e.seasons}시즌</span></div><div class="rt"><b>🏆 ${e.titles}</b><span>${e.score}점</span></div></div>`).join(''):'<p class="sub">은퇴한 선수가 아직 없어요.</p>'}</div>`;
-  h+=`<div class="card list"><button class="li" id="savebtn"><div class="f1"><b>저장 · 불러오기</b><span>다른 기기로 옮기기</span></div>${ICON.chev}</button><button class="li" id="resetbtn"><div class="f1"><b>처음부터 다시</b><span>지금 커리어를 지워요</span></div>${ICON.chev}</button></div>`;
+  h+=`<div class="card list"><button class="li" id="chbtn"><div class="f1"><b>업데이트 내역${chSeen()!==CH_LATEST?' <i class="tdot" style="position:static;display:inline-block;vertical-align:middle"></i>':''}</b><span>v${CH_LATEST} · 지금까지 바뀐 점</span></div>${ICON.chev}</button><button class="li" id="savebtn"><div class="f1"><b>저장 · 불러오기</b><span>다른 기기로 옮기기</span></div>${ICON.chev}</button><button class="li" id="resetbtn"><div class="f1"><b>처음부터 다시</b><span>지금 커리어를 지워요</span></div>${ICON.chev}</button></div>`;
   return h;
 }
 function bindTab(){
@@ -4544,6 +4649,7 @@ function bindTab(){
   bindOwner();on('cquit',()=>{coachFree(true);save();render()});on('cend',()=>{endCareer();save();render()});
   $$('[data-allp]').forEach(b=>b.onclick=()=>openPrompt('전체 프롬프트',allPrompt,true));
   on('logobtn',()=>{logoLg=LOGO_LG.includes(G.p.lg)?G.p.lg:'KBL';openSheet(logoSheet(),bindLogo)});
+  on('chbtn',openChanges);
   on('savebtn',()=>openSheet(saveSheet(),bindSaveSheet));
   on('resetbtn',()=>openSheet(`<b class="big">지금 커리어를 지울까요?</b><p class="sub" style="margin:8px 0 16px">명예의 전당 기록은 남아요.</p><div class="two"><button class="btn sec" id="no">취소</button><button class="btn red" id="yes">지우기</button></div>`,()=>{$('#no').onclick=closeSheet;$('#yes').onclick=()=>{closeSheet();G=null;store.set('b2r_game2',null);D=draft0();render()}}));
   bindSlots();
@@ -5133,6 +5239,8 @@ function openPrompt(title,gen,withAv){
 }
 
 render();
+/* 새 업데이트가 있으면 이어하는 사람에게 한 번 보여주기 (새로 시작한 사람은 조용히 표시만) */
+try{if(chSeen()!==CH_LATEST){if(G&&G.p)setTimeout(openChanges,600);else chMark()}}catch(e){}
 </script>
 
 <style id="btDunkDemoStyle">
