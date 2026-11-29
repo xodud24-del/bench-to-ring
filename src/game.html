@@ -4292,7 +4292,7 @@ async function rkMore(){if(!GH.db||!RK.cur||RK.busy)return;RK.busy=1;const f=GH_
     sn.docs.forEach(d=>{if(have.has(d.id))return;const v=d.data()||{};RK.rows.push({...ghClean(v),me:v.dev===GH_DEV,id:d.id})});
     RK.rows.sort(sort==='legend'?rkLeg:(a,b)=>(b[sort]||0)-(a[sort]||0))}catch(e){toast('다음 순위를 불러오지 못했어요')}
   RK.busy=0}
-async function rkGo(d){const n=(RK.page||0)+d;if(n<0)return;if((n+1)*100>RK.rows.length&&RK.more)await rkMore();if(n*100>=RK.rows.filter(RK_DEF[RK.role].has).length)return;RK.page=n;rkRender();const l=document.querySelector('#rankv .rkl');if(l)l.scrollTop=0;const v=document.getElementById('rankv');if(v)v.scrollTop=0}
+async function rkGo(d){const n=(RK.page||0)+d;if(n<0)return;if((n+1)*50>RK.rows.length&&RK.more)await rkMore();if(n*50>=RK.rows.filter(RK_DEF[RK.role].has).length)return;RK.page=n;rkRender();const l=document.querySelector('#rankv .rkl');if(l)l.scrollTop=0;const v=document.getElementById('rankv');if(v)v.scrollTop=0}
 function rkOpen(){
   let v=document.getElementById('rankv');
   if(!v){v=document.createElement('div');v.id='rankv';document.body.appendChild(v)}
@@ -4305,14 +4305,14 @@ function rkRow(e,i){
 }
 function rkRender(){
   const v=document.getElementById('rankv');if(!v||!v.classList.contains('on'))return;
-  const d=RK_DEF[RK.role],all=RK.rows.filter(d.has),pg=RK.page||0,rows=all.slice(pg*100,pg*100+100),hasNext=all.length>(pg+1)*100||RK.more&&RK.st==='ok';
+  const d=RK_DEF[RK.role],all=RK.rows.filter(d.has),pg=RK.page||0,rows=all.slice(pg*50,pg*50+50),hasNext=all.length>(pg+1)*50||RK.more&&RK.st==='ok';
   const note=RK.st==='loading'?'순위를 불러오는 중이에요…':RK.st==='slow'?'서버 응답이 늦어요. 잠시 뒤 다시 열어 주세요.':RK.st==='local'||RK.st==='err'?'지금은 이 기기에 남은 기록만 보여요.':'';
   const myLine=RK.mine?`<div class="rkme"><span>내 최고 ${d.n} 기록</span><b>${esc(RK.mine.name)} · ${rkVal(RK.mine,RK.sort)}</b><em>${RK.myRank?`전체 ${RK.myRank}위`:(RK.st==='ok'?'':'')}</em></div>`:'';
   v.innerHTML=`<div class="rkin"><div class="rkh"><button class="ib" id="rkback">${ICON.back}</button><b>랭킹</b><span style="width:40px"></span></div>
    ${Object.keys(RK_DEF).length>1?`<div class="seg" id="rkrole">${Object.entries(RK_DEF).map(([k,x])=>`<button class="${k===RK.role?'on':''}" data-k="${k}">${x.n}</button>`).join('')}</div>`:''}
    <div class="rksort" id="rksort">${d.sorts.map(([k,t])=>`<button class="${k===RK.sort?'on':''}" data-k="${k}">${t}</button>`).join('')}</div>
    ${note?`<p class="sub rknote">${note}</p>`:''}
-   <div class="rkl">${rows.length?rows.map((e,i)=>rkRow(e,pg*100+i)).join('')+(pg||hasNext?`<div class="rkpg"><button class="btn sec" id="rkprev"${pg?'':' disabled'}>이전 100명</button><span>${pg*100+1}~${pg*100+rows.length}위</span><button class="btn sec" id="rknext"${hasNext?'':' disabled'}>다음 100명</button></div>`:''):(RK.st==='loading'?'':`<p class="sub rknote">아직 ${d.n} 기록이 없어요.${RK.role!=='p'?` 은퇴 후 ${d.n}로 활동하면 여기에 올라와요.`:''}</p>`)}</div></div>${myLine}`;
+   <div class="rkl">${rows.length?rows.map((e,i)=>rkRow(e,pg*50+i)).join('')+(pg||hasNext?`<div class="rkpg"><button class="btn sec" id="rkprev"${pg?'':' disabled'}>이전 50명</button><span>${pg*50+1}~${pg*50+rows.length}위</span><button class="btn sec" id="rknext"${hasNext?'':' disabled'}>다음 50명</button></div>`:''):(RK.st==='loading'?'':`<p class="sub rknote">아직 ${d.n} 기록이 없어요.${RK.role!=='p'?` 은퇴 후 ${d.n}로 활동하면 여기에 올라와요.`:''}</p>`)}</div></div>${myLine}`;
   $('#rkback').onclick=rkClose;
   v.querySelectorAll('#rkrole button').forEach(b=>b.onclick=()=>{if(RK.role===b.dataset.k)return;RK.role=b.dataset.k;RK.sort=RK_DEF[RK.role].sorts[0][0];rkSub()});
   v.querySelectorAll('#rksort button').forEach(b=>b.onclick=()=>{if(RK.sort===b.dataset.k)return;RK.sort=b.dataset.k;rkSub()});
@@ -4451,7 +4451,7 @@ function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML='
 
 /* ---------- 업데이트 내역 ---------- */
 const CHANGES=[
- ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크: 공중 동작은 길게, 림 매달림은 짧게. 360 토마호크는 실제로 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','랭킹 100위 이후도 페이지를 넘겨 볼 수 있어요','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
+ ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크: 공중 동작은 길게, 림 매달림은 짧게. 360 토마호크는 실제로 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','랭킹을 50명씩 페이지로 넘겨 볼 수 있어요','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
  ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
  ['1.7','11월 22일',['난이도 완화: 80까지는 잘 크고, 90 초중반부터 어려워져요','숨은 세대급 재능(약 3%)은 OVR 99까지 갈 수 있어요','드래프트 지명이 쉬워졌어요','훈련비가 시즌마다 조금씩 올라요','평판은 높을수록 덜 오르고, 활약이 없으면 식어요. 연봉·출전 시간에 더 크게 반영돼요','노화가 2살쯤 늦게 시작돼요','중계 건너뛰기 누르면 승부처 선택도 자동으로 넘어가요','중계·SNS 영어 문구를 한글로']],
  ['1.6','11월 21일',['장비는 농구화만, 활약하면 시그니처 농구화가 버전별로 나와요','리그 6개 추가: 스페인 ACB, 튀르키예 BSL, 프랑스 LNB, 이탈리아 LBA, 독일 BBL, 필리핀 PBA','시즌 결산에 MVP 투표 순위·개인 순위, 베스트 5, 시즌 합계·3점슛 개수, 실제 NBA 신기록 표시','명예의 전당 베스트 5 (역대·오늘)','개인 수상은 정규리그 MVP·파이널 MVP만 남기고 나머지는 시즌 결산에 표시','감독·구단주 모드 제거 (선수 커리어에 집중)','스카우트 평가 표시 제거','상점 훈련과 사치품이 시즌마다 랜덤으로 들어와요']],
