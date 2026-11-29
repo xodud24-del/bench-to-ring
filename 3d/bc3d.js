@@ -114,6 +114,7 @@ const MV={
  toma:{k:[[0.0,'GATH',[.3,0,1.0],[0,0,0],0],[0.18,'TOMA',[-.15,-.1,2.4],[.2,0,.4],0],[0.45,'TOMA',[-.2,-.1,3.1],[.55,0,1.12],0],[0.6,'DNK1',[.35,-.1,3.15],[.72,0,1.15],0],[0.667,'HANG',null,[.95,0,.55],0],[0.8,'HANG',null,[.95,0,.5],0],[1.0,'STAND',null,[.7,0,0],0]]},
  m360:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.18,'TOMA',[-.15,-.1,2.4],[.2,0,.4],0],[.33,'TOMA',[-.2,-.1,3.1],[.5,0,1.0],150],[.47,'TOMA',[-.2,-.1,3.1],[.62,0,1.14],300],[.6,'DNK1',[.35,-.1,3.15],[.72,0,1.15],360],[.667,'HANG',null,[.95,0,.55],360],[.8,'HANG',null,[.95,0,.5],360],[1,'STAND',null,[.7,0,0],360]]},
  ftd:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.16,'GATH',[.3,0,1.05],[.15,0,.05],0],[.32,'TOMA',[-.15,-.1,2.6],[.42,0,1.3],0],[.48,'TOMA',[-.2,-.1,3.2],[.6,0,1.6],0],[.62,'DNK1',[.35,-.1,3.15],[.72,0,1.15],0],[.68,'HANG',null,[.95,0,.55],0],[.8,'HANG',null,[.95,0,.5],0],[1,'STAND',null,[.7,0,0],0]]},
+ rev:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.18,'GATH',[.3,0,1.05],[.15,0,.08],0],[.4,'DNK2',[.32,0,2.9],[.55,0,1.05],110],[.6,'DNK2',[.32,0,3.2],[.7,0,1.15],180],[.663,'HANG',null,[.95,0,.55],180],[.8,'HANG',null,[.95,0,.5],200],[1,'STAND',null,[.7,0,0],360]]},
 };
 function sampleMove(name,k,t){const M=MV[name];if(!M)return null;const K=M.k;let i=0;while(i<K.length-2&&k>K[i+1][0])i++;
   /* 키프레임 사이를 Catmull-Rom 곡선으로 이어서 속도가 끊기지 않게 (공중에서 멈칫하는 느낌 제거) */
@@ -267,7 +268,7 @@ export async function create(el,cfg){
       {const dy=ang(yaw0,m.yaw),lim=(m.shotFace?18:mvS?9:hold===s?11:6.5)*dt;if(Math.abs(dy)>lim)m.yaw=yaw0+Math.sign(dy)*lim;m.root.rotation.y=m.yaw}/* 몸 돌리는 속도 제한 */
       let rx=0,rz=0,ry=0;if(act!=='block')m.lunge=0;if(m.mcD&&m.mcR){const fw=new THREE.Vector3(Math.sin(m.yaw),0,Math.cos(m.yaw)),lf=new THREE.Vector3(fw.z,0,-fw.x);rx=(fw.x*m.mcD[1]+lf.x*m.mcD[0])*m.mcw;rz=(fw.z*m.mcD[1]+lf.z*m.mcD[0])*m.mcw}
       if(mvS){const fw=new THREE.Vector3(Math.sin(m.yaw),0,Math.cos(m.yaw)),lf=new THREE.Vector3(fw.z,0,-fw.x);rx=fw.x*mvS.root[0]+lf.x*mvS.root[1];rz=fw.z*mvS.root[0]+lf.z*mvS.root[1];ry=mvS.root[2];m.root.rotation.y=m.yaw+mvS.yaw}
-      /* 덩크: 림을 잡고 매달리는 구간엔 몸을 림 바로 앞·아래에 둠 (손이 림에 닿게) */m.dk=0;if(mvS&&/^(dunk|dunk2|toma|wind|m360|ftd)$/.test(s.mv)){const kk=(now-s.mvT)/s.mvD,Hh=HOOP(cfg.dir()),toP=new THREE.Vector3(wp.x-Hh.x,0,wp.z-Hh.z);if(toP.lengthSq()<1e-4)toP.set(-cfg.dir(),0,0);toP.normalize();const rel={dunk:.6,dunk2:.6,toma:.6,wind:.62,m360:.6,ftd:.62}[s.mv];
+      /* 덩크: 림을 잡고 매달리는 구간엔 몸을 림 바로 앞·아래에 둠 (손이 림에 닿게) */m.dk=0;if(mvS&&/^(dunk|dunk2|toma|wind|m360|ftd|rev)$/.test(s.mv)){const kk=(now-s.mvT)/s.mvD,Hh=HOOP(cfg.dir()),toP=new THREE.Vector3(wp.x-Hh.x,0,wp.z-Hh.z);if(toP.lengthSq()<1e-4)toP.set(-cfg.dir(),0,0);toP.normalize();const rel={dunk:.6,dunk2:.6,toma:.6,wind:.62,m360:.6,ftd:.62,rev:.6}[s.mv];
         const w=SM(.18,rel,kk)*(1-SM(.78,.9,kk));if(w>0){const sc_=m.root.scale.y,tx=Hh.x+toP.x*.34-wp.x,tz=Hh.z+toP.z*.34-wp.z,ty=Math.max(0,3.1-2.3*sc_);rx+=(tx-rx)*w;rz+=(tz-rz)*w;ry+=(ty-ry)*w;m.dk=w;m.dkE=Hh.clone().setY(3.07).add(toP.clone().multiplyScalar(.21));m.dkL=new THREE.Vector3(toP.z,0,-toP.x);m.dk2=s.mv==='dunk2'||kk>rel+.06}}
       /* 동작 전환 블렌딩: 상태가 바뀌면 직전 자세에서 0.22초 동안 부드럽게 넘어감 */
       {const lab=(mcN||'')+'|'+(mvS?s.mv:'')+'|'+(act||'')+'|'+(typeof pose==='string'?pose:'');const BL=m.bl||(m.bl=Object.values(m.bones));

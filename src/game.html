@@ -1279,14 +1279,17 @@ function allStarWeekend(res){
   const p=G.p,en=res.entry;if(!en||!(en.aw||[]).includes('올스타')||!L[en.lg].pro)return null;
   const nba=en.lg==='NBA',x=p.x,dn=nba?'슬램덩크 콘테스트':'덩크 콘테스트';
   G.asCtx={lg:en.lg,team:en.team,y:G.year,nba,dn};
-  const opts=[{act:'asdunk',label:`${dn} 출전`,sub:`점프력 ${x.jmp} · 결승에서 덩크를 직접 골라요`},{act:'as3',label:'3점슛 콘테스트 출전',sub:`3점슛 ${x.three} · 다섯 개 랙, 머니볼은 2점`},{act:'asrest',label:'쉬기',sub:'올스타전만 뛰고 몸을 아껴요'}];
+  const opts=[{act:'asdunk',label:`${dn} 출전`,sub:`점프력 ${x.jmp} · 4명이 1라운드·결승에서 덩크를 직접 골라요`},{act:'as3',label:'3점슛 콘테스트 출전',sub:`3점슛 ${x.three} · 다섯 개 랙, 머니볼은 2점`},{act:'asrest',label:'쉬기',sub:'올스타전만 뛰고 몸을 아껴요'}];
   return{type:'choice',eye:'올스타 위크엔드',t:'올스타에 뽑혔어요\n토요일 이벤트에 나갈까요?',x:`${lgName(en.lg)} 올스타 위크엔드에 초대받았어요. 덩크나 3점 콘테스트에서 이기면 평판과 상금을 받아요.`,opts};
 }
 const DUNKS=[
-  {k:'safe',n:'원핸드 리버스 덩크',d:.5,lo:43,hi:46,mv:'dunk2'},
-  {k:'mid',n:'360 토마호크',d:1,lo:46,hi:49,mv:'m360'},
-  {k:'btl',n:'비트윈 더 레그스 윈드밀',d:1.5,lo:48,hi:50,mv:'wind'},
-  {k:'ft',n:'자유투 라인 덩크',d:2,lo:49,hi:50,mv:'ftd',far:1}];
+  {k:'ham',n:'투핸드 해머',d:.3,lo:40,hi:44,mv:'dunk2'},
+  {k:'rev',n:'리버스 덩크',d:.6,lo:42,hi:46,mv:'rev'},
+  {k:'toma',n:'토마호크',d:.8,lo:44,hi:47,mv:'toma'},
+  {k:'wind',n:'윈드밀',d:1.1,lo:45,hi:48,mv:'wind'},
+  {k:'m360',n:'360 토마호크',d:1.4,lo:46,hi:49,mv:'m360'},
+  {k:'ft',n:'자유투 라인 덩크',d:2,lo:48,hi:50,mv:'ftd',far:1}];
+const ODUNK=DUNKS.map(d=>[d.n,d.mv]);
 /* 게이지 초록 칸 너비: 능력치가 높을수록, 쉬운 덩크일수록 넓음 */
 const dunkW=d=>clamp((.1+((G.p.x.jmp||50)-70)*.006)*(1.3-d.d*.3),.05,.32);
 function dunkOk(d){const j=G.p.x.jmp||50;return clamp(.97-d.d*.22+(j-80)*.012,.08,.98)}
@@ -1302,15 +1305,14 @@ function contestWin(name,cap,rep,cash){const c=G.asCtx||{},p=G.p,last=p.log[p.lo
   try{snsPost('contest',{team:c.team,lg:c.lg,title:name,cap,pose:/덩크/.test(name)?'dunk':'shoot'});snsScene('award',name,{team:c.team,lg:c.lg,pose:/덩크/.test(name)?'dunk':'shoot'})}catch(e){}
   G.q.unshift({type:'cut',cut:{kind:'award',award:name,lg:c.lg,team:c.team,year:c.y}})}
 function dunkResult(o,out){
-  const c=G.asCtx||{},p=G.p,d=DUNKS.find(z=>z.k===o.k)||DUNKS[0];
-  if(!out){const ok=R()<dunkOk(d);out={make:ok,score:ok?ri(d.lo,d.hi):0}}
-  if(out.make){const sc=out.score;
-    if(sc>c.oppS||sc===c.oppS&&R()<.5){const name=c.dn+' 우승';contestWin(name,`🏆 ${p.name}, ${d.n}로 ${sc}점! ${name}.`,4,c.nba?.3:.05);
-      return{type:'info',eye:c.dn,t:`${d.n}\n${sc}점, 우승!`,x:`관중석이 뒤집어졌어요. ${c.opp}(${c.oppDunk?c.oppDunk[0]+' ':''}${c.oppS}점)${JO(c.opp,'을','를').slice(c.opp.length)} 꺾고 트로피를 들었어요.`,feed:makeFeed(['contestWin','contestWin','contestWin'],{n:p.name,t:p.team},c.lg)}}
-    repAdd(p,1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}, ${d.n} ${sc}점. 아쉽게 준우승 🥈`})}catch(e){}
-    return{type:'info',eye:c.dn,t:`${d.n}\n${sc}점, 준우승`,x:`덩크는 성공했지만 ${c.opp}의 ${c.oppDunk?c.oppDunk[0]+' ':''}${c.oppS}점을 넘지 못했어요.`,feed:makeFeed(['contestLose','contestLose'],{n:p.name,t:p.team},c.lg)}}
-  repAdd(p,-1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}의 ${d.n}, 림에 맞고 튕겨 나왔다 😱 벌써 밈이 도는 중`})}catch(e){}
-  return{type:'info',eye:c.dn,t:`${d.n}\n실패…`,x:`공이 림을 맞고 튕겨 나왔어요. ${JO(c.opp,'이','가')} 우승했고, 실패 장면은 벌써 밈이 됐어요.`,feed:makeFeed(['contestFail','contestFail','contestFail'],{n:p.name,t:p.team},c.lg)};
+  const c=G.asCtx||{},p=G.p;
+  if(!out){const sc=ri(80,98);out=R()<.4?{r1:sc,rank:ri(1,2),fm:ri(88,99),fo:ri(86,98)}:{elim:1,r1:sc,rank:ri(3,4),top:{n:'상대',v:ri(90,98)}};out.win=out.fm!=null&&out.fm>out.fo}
+  if(out.elim){repAdd(p,0);return{type:'info',eye:c.dn,t:`1라운드 ${out.r1}점\n${out.rank}위로 탈락`,x:`결승 진출은 상위 2명까지였어요. 1위는 ${out.top.n} ${out.top.v}점.`,feed:makeFeed(['contestLose','contestLose'],{n:p.name,t:p.team},c.lg)}}
+  const F=out.F||{name:c.opp||'상대'};
+  if(out.win){const name=c.dn+' 우승';contestWin(name,`🏆 ${p.name}, 결승 합계 ${out.fm}점으로 ${name}!`,4,c.nba?.3:.05);
+    return{type:'info',eye:c.dn,t:`결승 ${out.fm}점\n우승!`,x:`1라운드 ${out.r1}점(${out.rank}위)으로 결승에 올라 ${F.name}(${out.fo}점)${JO(F.name,'을','를').slice(F.name.length)} 꺾었어요.`,feed:makeFeed(['contestWin','contestWin','contestWin'],{n:p.name,t:p.team},c.lg)}}
+  repAdd(p,1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}, 덩크 콘테스트 결승 ${out.fm}점. 아쉽게 준우승 🥈`})}catch(e){}
+  return{type:'info',eye:c.dn,t:`결승 ${out.fm}점\n준우승`,x:`${F.name}의 ${out.fo}점을 넘지 못했어요. 1라운드는 ${out.r1}점(${out.rank}위)이었어요.`,feed:makeFeed(['contestLose','contestLose'],{n:p.name,t:p.team},c.lg)};
 }
 const t3pr=()=>clamp(.34+((G.p.x.three||50)-60)*.013,.2,.84);
 const t3round=()=>{const pr=t3pr();let s=0;for(let r=0;r<5;r++)for(let b=0;b<5;b++)if(R()<pr)s+=(b===4||r===4)?2:1;return s};
@@ -1330,15 +1332,16 @@ function contestGo(kind,o){
   const p=G.p,c=G.asCtx||{},lg=c.lg||p.lg,team=c.team||p.team,hold={type:'info',eye:'올스타 위크엔드',t:'경기장으로\n이동 중…',x:''};G.q.unshift(hold);
   const me={name:p.name,pos:p.pos,p,stats:{},bas:[]},home={abbr:ABBR(team),cols:teamColors(team),names:rosterNames(lg,team),logo:logoOf(team)};
   let cfg,pre=null;
-  if(kind==='dunk'){const d=DUNKS.find(z=>z.k===o.k)||DUNKS[0];
-    cfg={kind,name:d.n,mv:d.mv,far:!!d.far,lo:d.lo,hi:d.hi,w:dunkW(d),T:1050,p:dunkOk(d),r1:c.r1,oppS:c.oppS,oppName:c.opp,oppDunk:c.oppDunk}}
+  if(kind==='dunk'){const nm=shuffle(['자이언 고든','잭 존스','드숀 밀러','맥 맥클렁','오비 브라운','아론 윌리엄스','제일런 그린']).slice(0,3);
+    const opps=nm.map(n=>{const b=ri(44,49),fd=shuffle(ODUNK.slice()).slice(0,2);return{name:n,r1best:b,r1d:pick(ODUNK),r1:b+ri(38,47),fd,fs:[ri(43,50),ri(43,50)]}});
+    c.opp=opps.slice().sort((a,b)=>b.r1-a.r1)[0].name;cfg={kind,T:1050,opps}}
   else{pre={r1:t3round(),cut:ri(19,23),os:ri(21,28),opp:pick(['스테판','데빈','데이미언','클레이','타이리스','버디'])+' '+pick(['힐드','부커','릴라드','톰프슨','할리버튼','커리'])};
     if(pre.r1<pre.cut){G.q.shift();G.q.unshift(threeContest(pre));return}
     const t3=p.x.three||50;cfg={kind,w:clamp(.12+(t3-70)*.005,.07,.26),T:720,p:t3pr(),ok:clamp(.72+(t3-80)*.008,.55,.9),oppS:pre.os,oppName:pre.opp}}
-  const title=kind==='dunk'?`${c.dn||'덩크 콘테스트'} 결승`:'3점슛 콘테스트 결승';
+  const title=kind==='dunk'?(c.dn||'덩크 콘테스트'):'3점슛 콘테스트 결승';
   const opp=kind==='dunk'?c.opp:pre.opp;
   setTimeout(()=>{liveGame({eye:'올스타 위크엔드',title,contest:cfg,home,away:{abbr:(opp||'상대').split(' ').slice(-1)[0],cols:['#222222','#ffffff'],names:[opp,'','','','']},final:[0,0],me,
-    top:kind==='three'?`<p class="sub" style="margin:0 0 8px">1라운드 ${pre.r1}점으로 결승 진출. 초록 칸에 바늘이 올 때 탭하면 슛이 들어가요.</p>`:`<p class="sub" style="margin:0 0 8px">1라운드 ${c.r1}점. 바늘이 초록 칸에 올 때 탭하면 점프해요. 밝은 칸이면 퍼펙트.</p>`,
+    top:kind==='three'?`<p class="sub" style="margin:0 0 8px">1라운드 ${pre.r1}점으로 결승 진출. 초록 칸에 바늘이 올 때 탭하면 슛이 들어가요.</p>`:`<p class="sub" style="margin:0 0 8px">4명이 겨뤄요. 1라운드 덩크 2번 합계 상위 2명이 결승에서 다시 2번씩. 덩크를 고르고, 바늘이 초록 칸에 올 때 탭하면 점프해요.</p>`,
     endHTML:()=>`<div class="hbtn"><button class="btn" id="hok">결과 보기</button></div>`,bindEnd:close=>{$('#hok').onclick=close}}).then(()=>{
       const out=cfg.out||null;const i=G.q.indexOf(hold);if(i>=0)G.q.splice(i,1);
       G.q.unshift(kind==='dunk'?dunkResult(o,out):threeContest(pre,out));save();render()})},50);
@@ -1374,13 +1377,18 @@ function rivalNew(){
 function rivalResult(res,q){
   const p=G.p,rv=p.rival,en=res.entry;if(!rv||!en)return;
   if(en.lg!==rv.lg||!en.gp){if(en.lg!==rv.lg){q.push({type:'info',eye:'라이벌',t:'라이벌 관계가\n흐지부지됐어요',x:`리그가 달라지면서 ${JO(rv.name,'과','와')}의 비교도 끝났어요. 최종 ${rv.w}승 ${rv.l}패.`});p.rival=null}return}
-  const o=+en.ovr||curOvr(),rp=Math.max(2,+(en.ppg+(rv.o-o)*.9+gauss()*2.6).toFixed(1));
-  rv.n++;const win=en.ppg>rp;win?rv.w++:rv.l++;
+  const o=+en.ovr||curOvr(),aw=en.aw||[],has=re=>aw.some(a=>re.test(a));
+  /* 시즌 가치: 득점·리바·어시 + 수상(MVP, 올-NBA·베스트5). 라이벌도 실력(OVR) 차이만큼 */
+  const mvp=has(/정규리그 MVP/),t1=has(/퍼스트 팀|^베스트5$/),t2=has(/세컨드 팀/),t3=has(/서드 팀/);
+  const base=en.ppg+(en.rpg||0)*.4+(en.apg||0)*.5,myV=base+(mvp?14:0)+(t1?8:t2?4:t3?2:0);
+  const diff=(rv.o-o)*1.1+gauss()*2.4,rvTeam=!mvp&&!t1&&rv.o>=o+3&&R()<.35,rvV=base+diff+(rvTeam?8:0);
+  const rp=Math.max(2,+(en.ppg+diff*.8).toFixed(1));
+  rv.n++;const win=myV>rvV;const why=win?(mvp?' MVP 수상으로 시즌 승부는 끝났어요.':t1?' 퍼스트 팀 선정이 결정적이었어요.':rp>en.ppg?' 득점은 조금 밀렸지만 리바운드·어시스트까지 합치면 내가 앞섰어요.':''):(rvTeam?` ${JO(rv.name,'이','가')} 퍼스트 팀에 뽑혔어요.`:rp<en.ppg?' 득점은 앞섰지만 전체 기록에서 밀렸어요.':'');win?rv.w++:rv.l++;
   repAdd(p,win?3:-2);
   try{snsPost('rival',{team:rv.team,lg:rv.lg,vs:{rv:{...rv},me:{team:en.team,o:+en.ovr||curOvr()},tag:`라이벌전 ${rv.n}시즌째`,a:en.ppg,b:rp},cap:win?`📊 ${p.name} ${en.ppg}점 vs ${rv.name} ${rp}점. 올 시즌 라이벌 대결은 ${p.name} 승! (통산 ${rv.w}승 ${rv.l}패)`:`📊 ${rv.name} ${rp}점 vs ${p.name} ${en.ppg}점. 이번 시즌은 ${JO(rv.name,'이','가')} 앞섰다 (통산 ${rv.w}승 ${rv.l}패)`})}catch(e){}
   rv.o=clamp(rv.o+(rv.age<=25?ri(0,4):ri(-1,2))-(rv.age>=31?ri(1,3):0),40,99);rv.age++;
   const done=rv.n>=3;
-  q.push({type:'info',vs:{rv:{...rv},me:{o,team:en.team},a:en.ppg,b:rp,win},eye:`라이벌전 ${rv.n}시즌째`,t:win?`${JO(rv.name,'을','를')}\n눌렀어요`:`${rv.name}에게\n밀렸어요`,x:`평균 득점 ${en.ppg} vs ${rp}. 통산 ${rv.w}승 ${rv.l}패.${done?(rv.w>rv.l?' 3년 라이벌전은 내 승리로 끝났어요. 평판이 크게 올랐어요.':rv.w<rv.l?' 3년 라이벌전은 결국 졌어요.':''):' 다음 시즌에도 이어져요.'}`,feed:makeFeed(win?['rivalWin','rivalWin','rivalWin']:['rivalLose','rivalLose','rivalLose'],{n:p.name,t:rv.name},p.lg)});
+  q.push({type:'info',vs:{rv:{...rv},me:{o,team:en.team},a:en.ppg,b:rp,win},eye:`라이벌전 ${rv.n}시즌째`,t:win?`${JO(rv.name,'을','를')}\n눌렀어요`:`${rv.name}에게\n밀렸어요`,x:`평균 득점 ${en.ppg} vs ${rp}.${why} 통산 ${rv.w}승 ${rv.l}패.${done?(rv.w>rv.l?' 3년 라이벌전은 내 승리로 끝났어요. 평판이 크게 올랐어요.':rv.w<rv.l?' 3년 라이벌전은 결국 졌어요.':''):' 다음 시즌에도 이어져요.'}`,feed:makeFeed(win?['rivalWin','rivalWin','rivalWin']:['rivalLose','rivalLose','rivalLose'],{n:p.name,t:rv.name},p.lg)});
   if(done){if(rv.w>rv.l)repAdd(p,4);p.rivals=(p.rivals||[]).concat([{name:rv.name,team:rv.team,w:rv.w,l:rv.l}]).slice(-6);p.rival=null}
 }
 function turningPoint(){
@@ -1459,7 +1467,7 @@ function act(o){
      break;
    case 'stay':break;
    case 'spon':p.spons=p.spons||[];p.spons.push({cat:o.cat,b:o.b,pay:o.pay,yrs:o.yrs});toast(`${o.b}와 ${o.yrs}년 광고 계약`);break;
-   case 'asdunk':G.q.unshift(dunkFinal());break;
+   case 'asdunk':contestGo('dunk',{});break;
    case 'dunkgo':contestGo('dunk',o);break;
    case 'as3':contestGo('three',o);break;
    case 'asrest':break;
@@ -1815,7 +1823,7 @@ const LV={};
 /* half-court spot (X across, Y from baseline) -> full court feet for side s (1 = attacks right hoop, -1 = left) */
 const fc=(p,s)=>s>0?[94-p[1],p[0]]:[p[1],50-p[0]];
 const HOOPF=s=>s>0?[88.75,25]:[5.25,25];
-const MVNAME={jshot:'',pull:'풀업 ',stepback:'스텝백 ',jfade:'페이드어웨이 ',turnf:'턴어라운드 페이드어웨이',hook:'훅슛',lay:'레이업',froll:'핑거롤 레이업',reverse:'리버스 레이업',clutch:'더블클러치',euro:'유로스텝 레이업',floater:'플로터',dunk:'원핸드 덩크',dunk2:'투핸드 덩크',toma:'토마호크 덩크',wind:'윈드밀 덩크'},PRENAME={iverson:'크로스오버 → ',cross:'크로스오버 → ',legs:'레그스루 → ',behind:'비하인드 백 → '};
+const MVNAME={jshot:'',pull:'풀업 ',stepback:'스텝백 ',jfade:'페이드어웨이 ',turnf:'턴어라운드 페이드어웨이',hook:'훅슛',lay:'레이업',froll:'핑거롤 레이업',reverse:'리버스 레이업',clutch:'더블클러치',euro:'유로스텝 레이업',floater:'플로터',dunk:'원핸드 덩크',dunk2:'투핸드 덩크',toma:'토마호크 덩크',wind:'윈드밀 덩크',rev:'리버스 덩크',m360:'360 토마호크',ftd:'자유투 라인 덩크'},PRENAME={iverson:'크로스오버 → ',cross:'크로스오버 → ',legs:'레그스루 → ',behind:'비하인드 백 → '};
 /* 실제로 보여 준 동작 이름으로 중계 문구 (스텝백 3점슛, 턴어라운드 페이드어웨이, 더블클러치 …) */
 const descOf=(e,mvn,pre)=>{let t=MVNAME[mvn];if(t==null)return null;if(e.shot==='3')t=t+(t.endsWith(' ')||!t?'3점슛':'');else if(e.shot==='mid')t=t+(t.endsWith(' ')?'점퍼':!t?'미드레인지 점퍼':'');return (pre&&PRENAME[pre]?PRENAME[pre]:'')+t};
 const SHOTTXT={'3':'3점슛','dunk':'덩크','lay':'레이업','mid':'미드레인지 점퍼','post':'훅슛','float':'플로터','ft':'자유투'};
@@ -1950,10 +1958,10 @@ function liveGame(cfg){
       if(zone&&o.i<5){let z=zone[o.i];if(dk==='box1'&&o.i===0)return null;if(s<0)z=[94-z[0],50-z[1]];const b=ball.hold||ball;return[z[0]+(b.y-25)*.0+(b.x-z[0])*.12,z[1]+(b.y-z[1])*.22]}
       const t=dk==='drop'&&o.i===4?.55:.2;return[o.tx+(h[0]-o.tx)*t+(s>0?1:-1)*.8,o.ty+(h[1]-o.ty)*t]};
     const withDef=(tg,off,s,dk)=>{const D=P[1-off[0].team];off.forEach((o,i)=>{const t=tg.get(o)||[o.x,o.y];const ds=defSpot({i,tx:t[0],ty:t[1]},s,dk);tg.set(D[i],ds||[t[0]+(HOOPF(s)[0]-t[0])*.2,t[1]+(HOOPF(s)[1]-t[1])*.2])});return tg};
-    const MVT={jab:[800,1],pump:[900,1],jshot:[800,.7],jfade:[1050,.66],spin:[1300,1],behind:[650,1],mshot:[3000,.53],mpull:[3260,.585],mshot3:[3450,.39],mcross:[700,1],mlegs:[750,1],hook:[1100,.66],iverson:[820,1],cross:[620,1],legs:[650,1],froll:[950,.62],reverse:[1050,.64],euro:[1050,.66],turnf:[1250,.62],ftshot:[1150,.72],floater:[1000,.62],shot:[1200,.5],pull:[1000,.55],stepback:[1150,.87],fade:[1400,.55],turn:[2000,.65],lay:[950,.62],clutch:[1000,.74],dunk:[1300,.6],dunk2:[1300,.6],toma:[1400,.6],wind:[1500,.62],m360:[1550,.6],ftd:[2200,.62]};
+    const MVT={jab:[800,1],pump:[900,1],jshot:[800,.7],jfade:[1050,.66],spin:[1300,1],behind:[650,1],mshot:[3000,.53],mpull:[3260,.585],mshot3:[3450,.39],mcross:[700,1],mlegs:[750,1],hook:[1100,.66],iverson:[820,1],cross:[620,1],legs:[650,1],froll:[950,.62],reverse:[1050,.64],euro:[1050,.66],turnf:[1250,.62],ftshot:[1150,.72],floater:[1000,.62],shot:[1200,.5],pull:[1000,.55],stepback:[1150,.87],fade:[1400,.55],turn:[2000,.65],lay:[950,.62],clutch:[1000,.74],dunk:[1300,.6],dunk2:[1300,.6],toma:[1400,.6],wind:[1500,.62],m360:[1550,.6],ftd:[2200,.62],rev:[1450,.6]};
     const rt=ms=>ms*speed;/* 실제 시간(ms) → tween 시간: 동작·공은 배속과 상관없이 실제 속도 */
     const MVSET=(o,n,d,scaled)=>{o.mv=n;o.mvT=performance.now();o.mvD=scaled?(d/speed):(d||MVT[n][0])};
-    const pickMove=sh=>sh==='3'?pick(['jshot','jshot','pull','stepback','stepback']):sh==='mid'?pick(['jshot','pull','pull','jfade','stepback']):sh==='post'?pick(['hook','hook','turnf','turnf']):sh==='dunk'?pick(['dunk','dunk2','toma','wind','wind','m360']):sh==='float'?'floater':sh==='lay'?pick(['lay','froll','reverse','clutch','euro']):'shot';
+    const pickMove=sh=>sh==='3'?pick(['jshot','jshot','pull','stepback','stepback']):sh==='mid'?pick(['jshot','pull','pull','jfade','stepback']):sh==='post'?pick(['hook','hook','turnf','turnf']):sh==='dunk'?pick(['dunk','dunk2','toma','wind','wind','m360','rev']):sh==='float'?'floater':sh==='lay'?pick(['lay','froll','reverse','clutch','euro']):'shot';
     let lastTeam=-1;
     const anim=async e=>{
       const s=e.team===0?1:-1,off=P[e.team],D=P[1-e.team],dk=e.team===0?cfg.oppDef:cfg.myDef,h=HOOPF(s);curOff=e.team;curDir=s;const ACT=(o,a,d)=>{o.act=a;o.actT=performance.now();o.actD=d/speed};shotT=e.play==='trans'?ri(16,22):ri(10,19);shotAt=performance.now();shotRate=2.4;
@@ -2147,18 +2155,35 @@ function liveGame(cfg){
           if(make){ball.slam=performance.now();hype=1;ball.thru=0;await tween(rt(420),k=>{ball.thru=k});ball.thru=null;ball.hold=null;ball.x=h[0];ball.y=h[1]}
           else{ball.hy0=3.05;await move(rt(800),new Map(),{pt:[h[0]-7*s,h[1]+ri(-8,8)],arc:3});ball.hy0=null}
           await tween(rt(600),()=>{});if(R3)R3.zoom(null);hype=.4};
-        setSB(C.r1,C.oppR1||0,'결승');feed('결승',`${esc(C.oppName)}의 결승 덩크`,'dim');
-        const od=C.oppDunk||['토마호크','toma'];pops.push({s:od[0],x:OP.x,y:OP.y-3,t:60,c:'#ffffff'});
-        await dunkOnce(OP,od[1],true);pops.push({s:`${od[0]} ${C.oppS}점`,x:h[0],y:h[1],t:70,c:'#ff9b9b'});setSB(0,C.oppS,'결승');feed('결승',`${esc(C.oppName)}, ${od[0]} <b>${C.oppS}점</b>`,'opp');await tween(rt(700),()=>{});
-        if(closed)return;tg=new Map();tg.set(OP,[64,44]);await move(rt(600),tg,{to:ME});
-        const auto=R()<C.p?rf(0,1):rf(1.2,3);
-        await countdown(`${C.name} · 바늘이 초록 칸에 오면 탭!`);
-        const d=await gauge(C.w,C.T,`${C.name} · 초록 칸에서 탭하면 점프`,auto,150);
-        const make=d<=1||d<=1.8&&R()<.5,score=!make?0:d<=.35?C.hi:d<=1?Math.round(C.hi-(C.hi-C.lo)*(d-.35)/.65):C.lo-ri(1,3);
-        await dunkOnce(ME,C.mv,make,C.far);
-        if(make){pops.push({s:`${score}점!`,x:h[0],y:h[1],t:80,c:'#ffd34d'});ACT(ME,'cele',1600)}else pops.push({s:'실패…',x:h[0],y:h[1],t:70,c:'#ff8a8a'});
-        setSB(score,C.oppS,'결승');feed('결승',`<b>${esc(me.name)}</b>, ${esc(C.name)} ${make?`<b>${score}점</b>`:'실패'}`,'me');
-        C.out={make,score,d};await tween(rt(1200),()=>{});
+        const park=async(o,i)=>{tg=new Map();tg.set(o,[60+i*4,44]);await move(rt(500),tg)};
+        /* 덩크 고르기 (중계 화면 아래) */
+        const choose=(used,label)=>new Promise(res=>{if(skip||closed){res(pick(DUNKS));return}const box=document.createElement('div');box.className='lvcl clutch';
+          box.innerHTML=`<p class="eye">${esc(label)}</p><b>어떤 덩크를 할까요?</b><span>어려울수록 점수는 높고 게이지 초록 칸은 좁아요. 같은 덩크를 또 하면 -3점.</span><div class="copts">${DUNKS.map((d,i)=>`<button class="copt" data-di="${i}"><i>${d.lo}~${d.hi}</i><span>${esc(d.n)}${used.includes(d.k)?' · 이미 함':''}<small style="display:block;opacity:.7;font-size:11px">${dunkW(d)>=.2?'타이밍 여유':dunkW(d)>=.12?'타이밍 보통':'타이밍 빡빡'}</small></span></button>`).join('')}</div>`;
+          $('.lvc').after(box);box.querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{box.remove();res(DUNKS[+b.dataset.di])});
+          const sk=setInterval(()=>{if(skip||closed){clearInterval(sk);box.remove();res(pick(DUNKS))}},200);box.addEventListener('click',()=>clearInterval(sk),{once:true})});
+        const myDunk=async(used,label)=>{const d=await choose(used,label);const auto=R()<dunkOk(d)?rf(0,1):rf(1.2,3);
+          await countdown(`${d.n} · 바늘이 초록 칸에 오면 탭!`);const q=await gauge(dunkW(d),C.T,`${d.n} · 초록 칸에서 탭하면 점프`,auto,150);
+          const make=q<=1||q<=1.8&&R()<.5;let sc=!make?ri(30,36):q<=.35?d.hi:q<=1?Math.round(d.hi-(d.hi-d.lo)*(q-.35)/.65):d.lo-ri(1,3);const rep=used.includes(d.k);if(rep)sc-=3;used.push(d.k);
+          await dunkOnce(ME,d.mv,make,d.far);
+          pops.push({s:make?`${d.n} ${sc}점!${rep?' (반복 -3)':''}`:`실패… ${sc}점`,x:h[0],y:h[1],t:80,c:make?'#ffd34d':'#ff8a8a'});if(make&&sc>=48)ACT(ME,'cele',1400);
+          feed(label,`<b>${esc(me.name)}</b>, ${esc(d.n)} ${make?`<b>${sc}점</b>`:`실패 (${sc}점)`}`,'me');await tween(rt(700),()=>{});return{sc,make,n:d.n}};
+        const oppDunk=async(o,od,sc,label)=>{pops.push({s:o.dn,x:o.p.x,y:o.p.y-3,t:60,c:'#ffffff'});await dunkOnce(o.p,od[1],true,od[1]==='ftd');pops.push({s:`${od[0]} ${sc}점`,x:h[0],y:h[1],t:70,c:'#ff9b9b'});feed(label,`${esc(o.name)}, ${od[0]} <b>${sc}점</b>`,'opp');await tween(rt(500),()=>{})};
+        const OPS=C.opps.map((o,i)=>({...o,p:P[1][i],dn:o.name}));
+        for(const [i,o] of OPS.entries()){tg=new Map();tg.set(o.p,[60+i*4,44]);}await move(rt(500),tg);
+        /* 1라운드: 상대 3명은 가장 좋았던 덩크를 보여 주고, 나는 2번 */
+        const used=[];setSB(0,0,'1라운드');feed('1라운드','덩크 콘테스트 1라운드 시작! 두 번의 덩크 합계 상위 2명이 결승에 가요','dim');
+        for(const o of OPS){if(closed)return;await oppDunk(o,o.r1d,o.r1best,'1라운드');setSB(0,o.r1,'1라운드');feed('1라운드',`${esc(o.name)} 1라운드 합계 <b>${o.r1}점</b>`,'opp');await park(o.p,OPS.indexOf(o))}
+        let my1=0;for(let t=0;t<2;t++){if(closed)return;const r=await myDunk(used,`1라운드 ${t+1}/2`);my1+=r.sc;setSB(my1,Math.max(...OPS.map(o=>o.r1)),'1라운드');tg=new Map();tg.set(ME,[60,30]);await move(rt(500),tg)}
+        const rank=[...OPS.map(o=>({n:o.name,v:o.r1,o})),{n:me.name,v:my1,me:1}].sort((a,b)=>b.v-a.v||(a.me?-1:1));const myRank=rank.findIndex(r=>r.me)+1;
+        feed('1라운드',`1라운드 결과: ${rank.map((r,i)=>`${i+1}위 ${esc(r.n)} ${r.v}점`).join(' · ')}`,'dim');
+        if(myRank>2){pops.push({s:`1라운드 ${myRank}위 · 탈락`,x:h[0],y:h[1],t:90,c:'#ff8a8a'});C.out={elim:1,r1:my1,rank:myRank,top:rank[0]};await tween(rt(1400),()=>{});}
+        else{const F=rank.find(r=>!r.me).o;pops.push({s:`결승 진출! vs ${F.name}`,x:h[0],y:h[1],t:80,c:'#7dffb3'});await tween(rt(1100),()=>{});
+          /* 결승: 두 명이 덩크 2번씩 */
+          let fm=0,fo=0;setSB(0,0,'결승');feed('결승',`결승: ${esc(me.name)} vs ${esc(F.name)}`,'dim');
+          for(let t=0;t<2;t++){if(closed)return;await oppDunk(F,F.fd[t],F.fs[t],`결승 ${t+1}/2`);fo+=F.fs[t];setSB(fm,fo,`결승 ${t+1}/2`);await park(F.p,0);
+            const r=await myDunk(used,`결승 ${t+1}/2`);fm+=r.sc;setSB(fm,fo,`결승 ${t+1}/2`);tg=new Map();tg.set(ME,[60,30]);await move(rt(500),tg)}
+          const win=fm>fo||fm===fo&&R()<.5;if(win)ACT(ME,'cele',1800);pops.push({s:win?'우승!':'준우승',x:h[0],y:h[1],t:90,c:win?'#ffd34d':'#ffffff'});
+          C.out={r1:my1,rank:myRank,fm,fo,win,F};await tween(rt(1400),()=>{})}
       }else{
         const SP=[[2.5,3],[6,19],[25,28.5],[44,19],[47.5,3]];let tot=0,shots=0;setSB(0,C.oppS,'결승');feed('결승',`${esc(C.oppName)} 결승 <b>${C.oppS}점</b>. 넘으면 우승이에요`,'opp');
         for(let r=0;r<5;r++){if(closed)return;const at=fc(SP[r],s);tg=new Map();tg.set(ME,at);if(R3)R3.zoom(null);await move(rt(r?700:900),tg);ME.face=1;await countdown(`${r+1}번 랙${r===4?' · 전부 머니볼(2점)':' · 마지막 공은 머니볼'}`);
@@ -4451,7 +4476,7 @@ function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML='
 
 /* ---------- 업데이트 내역 ---------- */
 const CHANGES=[
- ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크: 공중 동작은 길게, 림 매달림은 짧게. 360 토마호크는 실제로 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','랭킹을 50명씩 페이지로 넘겨 볼 수 있어요','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
+ ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크 콘테스트가 4명 1라운드·결승으로 길어졌어요. 덩크 6종을 중계 화면에서 매번 직접 골라요','리버스 덩크는 림을 등지고 꽂아요. 360 토마호크는 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','라이벌전 판정에 MVP·올-NBA 선정과 리바운드·어시스트도 반영','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','랭킹을 50명씩 페이지로 넘겨 볼 수 있어요','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
  ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
  ['1.7','11월 22일',['난이도 완화: 80까지는 잘 크고, 90 초중반부터 어려워져요','숨은 세대급 재능(약 3%)은 OVR 99까지 갈 수 있어요','드래프트 지명이 쉬워졌어요','훈련비가 시즌마다 조금씩 올라요','평판은 높을수록 덜 오르고, 활약이 없으면 식어요. 연봉·출전 시간에 더 크게 반영돼요','노화가 2살쯤 늦게 시작돼요','중계 건너뛰기 누르면 승부처 선택도 자동으로 넘어가요','중계·SNS 영어 문구를 한글로']],
  ['1.6','11월 21일',['장비는 농구화만, 활약하면 시그니처 농구화가 버전별로 나와요','리그 6개 추가: 스페인 ACB, 튀르키예 BSL, 프랑스 LNB, 이탈리아 LBA, 독일 BBL, 필리핀 PBA','시즌 결산에 MVP 투표 순위·개인 순위, 베스트 5, 시즌 합계·3점슛 개수, 실제 NBA 신기록 표시','명예의 전당 베스트 5 (역대·오늘)','개인 수상은 정규리그 MVP·파이널 MVP만 남기고 나머지는 시즌 결산에 표시','감독·구단주 모드 제거 (선수 커리어에 집중)','스카우트 평가 표시 제거','상점 훈련과 사치품이 시즌마다 랜덤으로 들어와요']],
