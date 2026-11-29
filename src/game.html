@@ -174,6 +174,7 @@ th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 textarea{width:100%;min-height:80px;border:0;background:var(--g);border-radius:12px;padding:10px;font-size:12px;font-family:ui-monospace,monospace}
 /* tabbar */
 .chl{max-height:60vh;overflow:auto;margin-top:12px}.chv{padding:12px 0;border-top:1px solid var(--line)}.chv:first-child{border-top:0}.chh{display:flex;gap:8px;align-items:baseline}.chh b{font-size:16px}.chh span{color:var(--sub);font-size:13px}.chh em{font-style:normal;font-size:11px;font-weight:700;color:#f04452}.chv ul{margin:6px 0 0;padding-left:18px}.chv li{font-size:14px;line-height:1.55;color:var(--ink2,#333);margin:2px 0}
+.gwrap{position:absolute;left:7%;right:7%;bottom:12px;z-index:6;display:none;line-height:1.3;text-align:center;pointer-events:none}.glb{margin:0 0 6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}.gbar{position:relative;height:16px;border-radius:8px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.8);overflow:hidden}.gzone{position:absolute;top:0;bottom:0;background:#2fbf71}.gpf{position:absolute;top:0;bottom:0;background:#a7f3c4}.gnd{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff}.gres{margin:6px 0 0;font-size:18px;font-weight:900;min-height:22px;text-shadow:0 1px 4px #000}.gres.pf{color:#7dffb3}.gres.ok{color:#fff}.gres.ng{color:#ff8a8a}.gtap{margin:0 0 10px;font-size:20px;padding:16px}
 .tdot{position:absolute;top:1px;left:calc(50% + 7px);width:8px;height:8px;border-radius:50%;background:#f04452;border:1.5px solid #fff}
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:30}
 .tabbar button{position:relative;flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#b0b8c1;font-weight:500}
@@ -1277,25 +1278,28 @@ function allStarWeekend(res){
   return{type:'choice',eye:'올스타 위크엔드',t:'올스타에 뽑혔어요\n토요일 이벤트에 나갈까요?',x:`${lgName(en.lg)} 올스타 위크엔드에 초대받았어요. 덩크나 3점 콘테스트에서 이기면 평판과 상금을 받아요.`,opts};
 }
 const DUNKS=[
-  {k:'safe',n:'원핸드 리버스 덩크',d:.5,lo:43,hi:46},
-  {k:'mid',n:'360 토마호크',d:1,lo:46,hi:49},
-  {k:'btl',n:'비트윈 더 레그스',d:1.5,lo:48,hi:50},
-  {k:'ft',n:'자유투 라인 덩크',d:2,lo:49,hi:50}];
+  {k:'safe',n:'원핸드 리버스 덩크',d:.5,lo:43,hi:46,mv:'dunk2'},
+  {k:'mid',n:'360 토마호크',d:1,lo:46,hi:49,mv:'toma'},
+  {k:'btl',n:'비트윈 더 레그스',d:1.5,lo:48,hi:50,mv:'wind'},
+  {k:'ft',n:'자유투 라인 덩크',d:2,lo:49,hi:50,mv:'dunk'}];
+/* 게이지 초록 칸 너비: 능력치가 높을수록, 쉬운 덩크일수록 넓음 */
+const dunkW=d=>clamp((.1+((G.p.x.jmp||50)-70)*.006)*(1.3-d.d*.3),.05,.32);
 function dunkOk(d){const j=G.p.x.jmp||50;return clamp(.97-d.d*.22+(j-80)*.012,.08,.98)}
 function dunkFinal(){
   const c=G.asCtx||{},p=G.p,r1=clamp(Math.round(38+(p.x.jmp-70)*.35+rf(-3,4)),30,50);c.r1=r1;
   c.opp=pick(['자이언','잭','드숀','맥','오비','아론','제일런'])+' '+pick(['맥클렁','고든','존스','윌리엄스','밀러','브라운']);c.oppS=ri(44,49);
   return{type:'choice',eye:c.dn+' · 결승',t:`1라운드 ${r1}점\n결승 마지막 덩크예요`,x:`${JO(c.opp,'이','가')} ${c.oppS}점을 먼저 찍었어요. 어려운 덩크일수록 점수는 높지만 실패할 수 있어요.`,
-    opts:DUNKS.map(d=>({act:'dunkgo',k:d.k,label:d.n,sub:`성공 확률 약 ${Math.round(dunkOk(d)*100)}% · ${d.lo}~${d.hi}점`}))};
+    opts:DUNKS.map(d=>({act:'dunkgo',k:d.k,label:d.n,sub:`${dunkW(d)>=.2?'타이밍 여유 있음':dunkW(d)>=.12?'타이밍 보통':'타이밍 빡빡함'} · ${d.lo}~${d.hi}점`}))};
 }
 function contestWin(name,cap,rep,cash){const c=G.asCtx||{},p=G.p,last=p.log[p.log.length-1];
   if(last&&last.lg===c.lg){last.aw=last.aw||[];if(!last.aw.includes(name))last.aw.push(name)}
   repAdd(p,rep);p.cash=(p.cash||0)+cash;
   try{snsPost('contest',{team:c.team,lg:c.lg,title:name,cap,pose:/덩크/.test(name)?'dunk':'shoot'});snsScene('award',name,{team:c.team,lg:c.lg,pose:/덩크/.test(name)?'dunk':'shoot'})}catch(e){}
   G.q.unshift({type:'cut',cut:{kind:'award',award:name,lg:c.lg,team:c.team,year:c.y}})}
-function dunkResult(o){
+function dunkResult(o,out){
   const c=G.asCtx||{},p=G.p,d=DUNKS.find(z=>z.k===o.k)||DUNKS[0];
-  if(R()<dunkOk(d)){const sc=ri(d.lo,d.hi);
+  if(!out){const ok=R()<dunkOk(d);out={make:ok,score:ok?ri(d.lo,d.hi):0}}
+  if(out.make){const sc=out.score;
     if(sc>c.oppS||sc===c.oppS&&R()<.5){const name=c.dn+' 우승';contestWin(name,`🏆 ${p.name}, ${d.n}로 ${sc}점! ${name}.`,4,c.nba?.3:.05);
       return{type:'info',eye:c.dn,t:`${d.n}\n${sc}점, 우승!`,x:`관중석이 뒤집어졌어요. ${c.opp}(${c.oppS}점)${JO(c.opp,'을','를').slice(c.opp.length)} 꺾고 트로피를 들었어요.`,feed:makeFeed(['contestWin','contestWin','contestWin'],{n:p.name,t:p.team},c.lg)}}
     repAdd(p,1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}, ${d.n} ${sc}점. 아쉽게 준우승 🥈`})}catch(e){}
@@ -1303,17 +1307,36 @@ function dunkResult(o){
   repAdd(p,-1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}의 ${d.n}, 림에 맞고 튕겨 나왔다 😱 벌써 밈이 도는 중`})}catch(e){}
   return{type:'info',eye:c.dn,t:`${d.n}\n실패…`,x:`공이 림을 맞고 튕겨 나왔어요. ${JO(c.opp,'이','가')} 우승했고, 실패 장면은 벌써 밈이 됐어요.`,feed:makeFeed(['contestFail','contestFail','contestFail'],{n:p.name,t:p.team},c.lg)};
 }
-function threeContest(){
-  const c=G.asCtx||{},p=G.p,t3=p.x.three||50,pr=clamp(.34+(t3-60)*.013,.2,.84);
-  const round=()=>{let s=0;for(let r=0;r<5;r++)for(let b=0;b<5;b++)if(R()<pr)s+=(b===4||r===4)?2:1;return s};
-  const r1=round(),cut=ri(19,23);
-  const opp=pick(['스테판','데빈','데이미언','클레이','타이리스','버디'])+' '+pick(['힐드','부커','릴라드','톰프슨','할리버튼','커리']);
+const t3pr=()=>clamp(.34+((G.p.x.three||50)-60)*.013,.2,.84);
+const t3round=()=>{const pr=t3pr();let s=0;for(let r=0;r<5;r++)for(let b=0;b<5;b++)if(R()<pr)s+=(b===4||r===4)?2:1;return s};
+function threeContest(pre,out){
+  const c=G.asCtx||{},p=G.p;
+  const r1=pre?pre.r1:t3round(),cut=pre?pre.cut:ri(19,23);
+  const opp=pre?pre.opp:pick(['스테판','데빈','데이미언','클레이','타이리스','버디'])+' '+pick(['힐드','부커','릴라드','톰프슨','할리버튼','커리']);
   if(r1<cut){repAdd(p,1);return{type:'info',eye:'3점슛 콘테스트',t:`1라운드 ${r1}점\n결승 진출 실패`,x:`결승 커트라인은 ${cut}점이었어요. 내년에 다시 도전해요.`,feed:makeFeed(['contestLose','contestLose'],{n:p.name,t:p.team},c.lg)}}
-  const f=round(),os=ri(21,28);
+  const os=pre?pre.os:ri(21,28),f=out?out.score:t3round();
   if(f>os||f===os&&R()<.5){const name='3점슛 콘테스트 우승';contestWin(name,`🎯 ${p.name}, 결승 ${f}점! 3점슛 콘테스트 우승.`,3,c.nba?.25:.04);
     return{type:'info',eye:'3점슛 콘테스트',t:`결승 ${f}점\n우승!`,x:`1라운드 ${r1}점으로 결승에 올라 ${opp}(${os}점)${JO(opp,'을','를').slice(opp.length)} 꺾었어요. 마지막 머니볼 랙이 승부를 갈랐어요.`,feed:makeFeed(['contestWin','contestWin','contestWin'],{n:p.name,t:p.team},c.lg)}}
   repAdd(p,1);try{snsPost('contest',{team:c.team,lg:c.lg,cap:`${p.name}, 3점슛 콘테스트 결승 ${f}점. 준우승 🥈`,pose:'shoot'})}catch(e){}
   return{type:'info',eye:'3점슛 콘테스트',t:`결승 ${f}점\n준우승`,x:`1라운드 ${r1}점으로 결승에 올랐지만 ${JO(opp,'이','가')} ${os}점으로 우승했어요.`,feed:makeFeed(['contestLose','contestLose'],{n:p.name,t:p.team},c.lg)};
+}
+/* 콘테스트를 3D 중계로 (게이지를 직접 맞춰요) */
+function contestGo(kind,o){
+  const p=G.p,c=G.asCtx||{},lg=c.lg||p.lg,team=c.team||p.team,hold={type:'info',eye:'올스타 위크엔드',t:'경기장으로\n이동 중…',x:''};G.q.unshift(hold);
+  const me={name:p.name,pos:p.pos,p,stats:{},bas:[]},home={abbr:ABBR(team),cols:teamColors(team),names:rosterNames(lg,team),logo:logoOf(team)};
+  let cfg,pre=null;
+  if(kind==='dunk'){const d=DUNKS.find(z=>z.k===o.k)||DUNKS[0];
+    cfg={kind,name:d.n,mv:d.mv,lo:d.lo,hi:d.hi,w:dunkW(d),T:820,p:dunkOk(d),r1:c.r1,oppS:c.oppS,oppName:c.opp}}
+  else{pre={r1:t3round(),cut:ri(19,23),os:ri(21,28),opp:pick(['스테판','데빈','데이미언','클레이','타이리스','버디'])+' '+pick(['힐드','부커','릴라드','톰프슨','할리버튼','커리'])};
+    if(pre.r1<pre.cut){G.q.shift();G.q.unshift(threeContest(pre));return}
+    const t3=p.x.three||50;cfg={kind,w:clamp(.12+(t3-70)*.005,.07,.26),T:560,p:t3pr(),ok:clamp(.72+(t3-80)*.008,.55,.9),oppS:pre.os,oppName:pre.opp}}
+  const title=kind==='dunk'?`${c.dn||'덩크 콘테스트'} 결승`:'3점슛 콘테스트 결승';
+  const opp=kind==='dunk'?c.opp:pre.opp;
+  setTimeout(()=>{liveGame({eye:'올스타 위크엔드',title,contest:cfg,home,away:{abbr:(opp||'상대').split(' ').slice(-1)[0],cols:['#222222','#ffffff'],names:[opp,'','','','']},final:[0,0],me,
+    top:kind==='three'?`<p class="sub" style="margin:0 0 8px">1라운드 ${pre.r1}점으로 결승 진출. 초록 칸에 바늘이 올 때 탭하면 슛이 들어가요.</p>`:`<p class="sub" style="margin:0 0 8px">1라운드 ${c.r1}점. 바늘이 초록 칸에 올 때 탭하면 점프해요. 밝은 칸이면 퍼펙트.</p>`,
+    endHTML:()=>`<div class="hbtn"><button class="btn" id="hok">결과 보기</button></div>`,bindEnd:close=>{$('#hok').onclick=close}}).then(()=>{
+      const out=cfg.out||null;const i=G.q.indexOf(hold);if(i>=0)G.q.splice(i,1);
+      G.q.unshift(kind==='dunk'?dunkResult(o,out):threeContest(pre,out));save();render()})},50);
 }
 /* ---------- 라이벌 ---------- */
 function rivalNew(){
@@ -1414,8 +1437,8 @@ function act(o){
    case 'stay':break;
    case 'spon':p.spons=p.spons||[];p.spons.push({cat:o.cat,b:o.b,pay:o.pay,yrs:o.yrs});toast(`${o.b}와 ${o.yrs}년 광고 계약`);break;
    case 'asdunk':G.q.unshift(dunkFinal());break;
-   case 'dunkgo':G.q.unshift(dunkResult(o));break;
-   case 'as3':G.q.unshift(threeContest());break;
+   case 'dunkgo':contestGo('dunk',o);break;
+   case 'as3':contestGo('three',o);break;
    case 'asrest':break;
    case 'skipdraft':G.p.drafted=1;if(G.p.yrs<=0)G.p.yrs=1;break;
    case 'draft':startDraft(o.lg);break;
@@ -1847,13 +1870,13 @@ function lvMan(x,px,py,u,m,frame,face){
 function rosterNames(lg,team){const kr=['KBL','UKR','MIL','Y_KR'].includes(lg),out=[];for(let i=0;i<5;i++){const h=hash(team+'r'+i);out.push(kr?KR_LAST[h%KR_LAST.length]+KR_FIRST[(h>>>5)%KR_FIRST.length]:EN_LAST[h%EN_LAST.length])}return out}
 function liveGame(cfg){
   return new Promise(done=>{
-    const ov=$('#hl'),poss=buildScript(cfg),me=cfg.me,mi=me?POS.indexOf(me.pos):-1;
-    const showBox=!!me;
+    const ov=$('#hl'),poss=cfg.contest?[]:buildScript(cfg),me=cfg.me,mi=me?POS.indexOf(me.pos):-1;
+    const showBox=!!me&&!cfg.contest;
     ov.innerHTML=`<div class="hin lvw"><div class="hkr"><p class="hk">${esc(cfg.eye||'생중계')}</p><div style="display:flex;gap:6px"><button class="hskip" id="lvsp">속도 1x</button><button class="hskip" id="hskip">건너뛰기</button></div></div>
      <h2 class="ht">${esc(cfg.title)}</h2>${cfg.top||''}
      <div class="sb"><div><span>${esc(cfg.home.abbr)}</span><b id="sa">0</b></div><div class="qt" id="sq">1Q 12:00</div><div><span>${esc(cfg.away.abbr)}</span><b id="so">0</b></div></div>
      <div class="lvc"><canvas id="lvcv"></canvas></div>
-     ${showBox?`<div class="lvbx"><span class="mpn">${esc(me.name)}</span>${['득점','리바','어시','스틸','블록'].map((n,i)=>`<div><span>${n}</span><b id="lb${i}">0</b></div>`).join('')}</div>`:`<div class="lvbx lvt" id="lvpt"></div>`}
+     ${showBox?`<div class="lvbx"><span class="mpn">${esc(me.name)}</span>${['득점','리바','어시','스틸','블록'].map((n,i)=>`<div><span>${n}</span><b id="lb${i}">0</b></div>`).join('')}</div>`:cfg.contest?'':`<div class="lvbx lvt" id="lvpt"></div>`}
      <div id="hp" class="hp lvfeed"></div><div id="hend"></div></div>`;
     ov.classList.add('on');ov.scrollTop=0;if(cfg.onDom)cfg.onDom();
     const cv=$('#lvcv'),wrap=cv.parentElement,dpr=Math.min(2,window.devicePixelRatio||1),W=wrap.clientWidth||340,H=Math.round(W*.53);
@@ -1875,9 +1898,9 @@ function liveGame(cfg){
     let speed=2,closed=false,skip=false,frame=0,pops=[];
     const sc=[0,0],bx=[0,0,0,0,0],per={};
     const close=()=>{if(closed)return;closed=true;if(R3){R3.dispose();R3=null}ov.classList.remove('on');ov.innerHTML='';done()};
-    $('#hskip').onclick=e=>{e.stopPropagation();skip=true;finishAll()};
+    $('#hskip').onclick=e=>{e.stopPropagation();skip=true;if(cfg.contest)return;finishAll()};
     {const SP=[[.41,'0.5x'],[.82,'1x'],[1.64,'2x'],[2.46,'3x']];let si=1;try{const v=localStorage.getItem('b2r_sp4');si=v==null?1:+v}catch(_){}speed=SP[si][0];$('#lvsp').textContent='속도 '+SP[si][1];$('#lvsp').onclick=e=>{e.stopPropagation();si=(si+1)%SP.length;speed=SP[si][0];$('#lvsp').textContent='속도 '+SP[si][1];try{localStorage.setItem('b2r_sp4',si)}catch(_){}}}
-    const feed=(q,t,cls)=>{const d=document.createElement('div');d.className='hpl'+(cls?' '+cls:'');d.innerHTML=`<i>Q${q}</i><span>${t}</span>`;const box=$('#hp');if(box){box.prepend(d);while(box.children.length>40)box.lastChild.remove()}};
+    const feed=(q,t,cls)=>{const d=document.createElement('div');d.className='hpl'+(cls?' '+cls:'');d.innerHTML=`<i>${typeof q==='string'?q:'Q'+q}</i><span>${t}</span>`;const box=$('#hp');if(box){box.prepend(d);while(box.children.length>40)box.lastChild.remove()}};
     const upd=e=>{if(closed)return;$('#sa').textContent=sc[0];$('#so').textContent=sc[1];if(e)$('#sq').textContent=`${e.q}Q ${Math.floor(e.clock/60)}:${String(Math.floor(e.clock%60)).padStart(2,'0')}`;
       if(showBox)bx.forEach((v,i)=>{const el=$('#lb'+i);if(el)el.textContent=v});else{const el=$('#lvpt');if(el)el.innerHTML=Object.entries(per).sort((a,b)=>b[1].n-a[1].n).slice(0,4).map(([k,v])=>`<div><span>${offOf(k).s}</span><b>${v.m}/${v.n}</b></div>`).join('')}};
     const drawPops=()=>{pops=pops.filter(o=>o.t>0);if(R3&&pops.length>1)pops=pops.slice(-1);pops.forEach(o=>{o.t-=1;x.globalAlpha=Math.min(1,o.t/20);x.font=`900 ${Math.round(12*u/1.2)}px sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.6)';x.strokeText(o.s,(R3?W/2:o.x*sx),(R3?H*.3:YY(o.y))-(40-o.t)*.4);x.fillStyle=o.c;x.fillText(o.s,(R3?W/2:o.x*sx),(R3?H*.3:YY(o.y))-(40-o.t)*.4);x.globalAlpha=1});};
@@ -2069,10 +2092,61 @@ function liveGame(cfg){
       if(win&&ME)ACT(ME,'cele',1600);
       await tween(1400,()=>{});if(R3&&R3.focus)R3.focus(0);speed=sp0;
     }
+    /* ---------- 올스타 콘테스트 (3D + 타이밍 게이지) ---------- */
+    const gaugeUI=(()=>{let el=null;return{show(w,c,label){const lv=$('.lvc');if(!lv)return null;if(!el){el=document.createElement('div');el.className='gwrap';lv.appendChild(el)}
+      el.innerHTML=`<p class="glb">${esc(label)}</p><div class="gbar"><i class="gzone" style="left:${(c-w/2)*100}%;width:${w*100}%"></i><i class="gpf" style="left:${(c-w*.175)*100}%;width:${w*35}%"></i><b class="gnd"></b></div><p class="gres"></p>`;el.style.display='block';return el},hide(){if(el)el.style.display='none'}}})();
+    /* 게이지가 차오르다 다시 내려감. 초록 칸에서 탭하면 성공. 반환값: 초록 칸 중심에서 얼마나 벗어났는지(0 퍼펙트, 1 초록 끝) */
+    const gauge=(w,T,label,auto)=>new Promise(res=>{if(skip||closed){res(auto);return}const c=.8,el=gaugeUI.show(w,c,label);if(!el){res(auto);return}
+      const nd=el.querySelector('.gnd'),out=el.querySelector('.gres'),t0=performance.now();let done=false,pos=0;
+      const fin=d=>{if(done)return;done=true;cancelAnimationFrame(raf);wrap.removeEventListener('pointerdown',tap);document.removeEventListener('keydown',key);const bt=$('#gtap');if(bt)bt.onclick=null;
+        out.textContent=d<=.35?'퍼펙트!':d<=1?'좋아요':pos<c?'빨라요':'늦어요';out.className='gres '+(d<=.35?'pf':d<=1?'ok':'ng');setTimeout(()=>{gaugeUI.hide();res(d)},rt(380)/speed)};
+      const tap=ev=>{ev&&ev.preventDefault&&ev.preventDefault();fin(Math.abs(pos-c)/(w/2))},key=ev=>{if(ev.code==='Space'||ev.key==='Enter')tap(ev)};
+      wrap.addEventListener('pointerdown',tap);document.addEventListener('keydown',key);const bt=$('#gtap');if(bt){bt.style.display='block';bt.onclick=tap}
+      let raf;const st=t=>{if(skip||closed){fin(auto);return}const k=(t-t0)/T;pos=k<=1?k:2-k;nd.style.left=(clamp(pos,0,1)*100)+'%';if(k>=2){fin(9);return}raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)});
+    async function contestRun(){
+      const C=cfg.contest,s=1,h=HOOPF(s),ME=P[0][mi>=0?mi:0],OP=P[1][0],ACT=(o,a,d)=>{o.act=a;o.actT=performance.now();o.actD=d/speed};
+      curOff=0;curDir=s;shotOn=false;hype=.4;
+      const side=[...P[0],...P[1]].filter(o=>o!==ME&&o!==OP);let tg=new Map();
+      side.forEach((o,i)=>tg.set(o,[56+i*4,i%2?48.5:1.5]));tg.set(OP,[64,44]);tg.set(ME,[60,30]);
+      await move(700,tg,ball.hold===ME?null:{to:ME});side.forEach(o=>o.face=1);
+      const setSB=(a,b,q)=>{sc[0]=a;sc[1]=b;$('#sa').textContent=a;$('#so').textContent=b;const sq=$('#sq');if(sq)sq.textContent=q};
+      const bt=document.createElement('button');bt.id='gtap';bt.className='btn gtap';bt.textContent=C.kind==='dunk'?'점프!':'슛!';$('.lvc').after(bt);bt.style.display='none';
+      if(C.kind==='dunk'){
+        const dunkOnce=async(A,mvn,make)=>{ball.hold=A;tg=new Map();tg.set(A,fc([25+(R()<.5?-3:3),40],s));await move(rt(900),tg);if(skip)return;
+          const sp=fc([25+(R()<.5?-1.5:1.5),4.5],s);if(R3)R3.zoom(A,'rim');const st=[A.x,A.y],ddx=sp[0]-st[0],ddy=sp[1]-st[1],dl=Math.hypot(ddx,ddy)||1,take=Math.max(0,dl-6.5),tk=[st[0]+ddx/dl*take,st[1]+ddy/dl*take];
+          await move(rt(take*.3048/8.8*1000),new Map([[A,tk]]));MVSET(A,mvn);await move(rt(MVT[mvn][0]*MVT[mvn][1]),new Map([[A,[sp[0]-ddx/dl*.6,sp[1]-ddy/dl*.6]]]));
+          if(R3)R3.zoom(A,'hoop');await move(rt(380),new Map(),{pt:[h[0],h[1]],arc:1.5,miss:!make});
+          if(make){ball.slam=performance.now();hype=1;ball.thru=0;await tween(rt(420),k=>{ball.thru=k});ball.thru=null;ball.hold=null;ball.x=h[0];ball.y=h[1]}
+          else{ball.hy0=3.05;await move(rt(800),new Map(),{pt:[h[0]-7*s,h[1]+ri(-8,8)],arc:3});ball.hy0=null}
+          await tween(rt(600),()=>{});if(R3)R3.zoom(null);hype=.4};
+        setSB(C.r1,C.oppR1||0,'결승');feed('결승',`${esc(C.oppName)}의 결승 덩크`,'dim');
+        await dunkOnce(OP,pick(['toma','wind','dunk2']),true);pops.push({s:`${C.oppS}점`,x:h[0],y:h[1],t:70,c:'#ff9b9b'});setSB(0,C.oppS,'결승');feed('결승',`${esc(C.oppName)} <b>${C.oppS}점</b>`,'opp');await tween(rt(700),()=>{});
+        if(closed)return;tg=new Map();tg.set(OP,[64,44]);await move(rt(600),tg,{to:ME});
+        const auto=R()<C.p?rf(0,1):rf(1.2,3);
+        const d=await gauge(C.w,C.T,`${C.name} · 초록 칸에서 탭하면 점프`,auto);
+        const make=d<=1||d<=1.8&&R()<.5,score=!make?0:d<=.35?C.hi:d<=1?Math.round(C.hi-(C.hi-C.lo)*(d-.35)/.65):C.lo-ri(1,3);
+        await dunkOnce(ME,C.mv,make);
+        if(make){pops.push({s:`${score}점!`,x:h[0],y:h[1],t:80,c:'#ffd34d'});ACT(ME,'cele',1600)}else pops.push({s:'실패…',x:h[0],y:h[1],t:70,c:'#ff8a8a'});
+        setSB(score,C.oppS,'결승');feed('결승',`<b>${esc(me.name)}</b>, ${esc(C.name)} ${make?`<b>${score}점</b>`:'실패'}`,'me');
+        C.out={make,score,d};await tween(rt(1200),()=>{});
+      }else{
+        const SP=[[2.5,3],[6,19],[25,28.5],[44,19],[47.5,3]];let tot=0,shots=0;setSB(0,C.oppS,'결승');feed('결승',`${esc(C.oppName)} 결승 <b>${C.oppS}점</b>. 넘으면 우승이에요`,'opp');
+        for(let r=0;r<5;r++){if(closed)return;const at=fc(SP[r],s);tg=new Map();tg.set(ME,at);if(R3)R3.zoom(null);await move(rt(r?700:900),tg);ME.face=1;
+          for(let b=0;b<5;b++){if(closed)return;const money=b===4||r===4;ball.hold=ME;ball.x=ME.x;ball.y=ME.y;
+            const auto=R()<C.p?rf(0,1):rf(1.1,2.5);const d=await gauge(C.w*(money?.85:1),C.T,`${r+1}번 랙 ${b+1}/5${money?' · 머니볼 2점':''}`,auto);
+            const make=R()<(d<=.35?.97:d<=1?C.ok:d<=1.8?.3:.05);MVSET(ME,'jshot');await move(rt(MVT.jshot[0]*MVT.jshot[1]*.8),new Map());
+            await move(rt(skip?1:850),new Map(),{pt:[h[0],h[1]],arc:9,miss:!make});shots++;
+            if(make){tot+=money?2:1;if(!skip){ball.thru=0;await tween(rt(260),k=>{ball.thru=k});ball.thru=null}pops.push({s:money?'+2':'+1',x:h[0],y:h[1],t:30,c:money?'#ffb02e':'#ffd34d'})}
+            ball.hold=null;ball.x=ME.x;ball.y=ME.y;setSB(tot,C.oppS,`${r+1}번 랙`)}}
+        feed('결승',`<b>${esc(me.name)}</b> 결승 <b>${tot}점</b>`,'me');if(tot>C.oppS)ACT(ME,'cele',1600);C.out={score:tot};await tween(rt(1000),()=>{});
+      }
+      bt.remove();gaugeUI.hide();
+    }
     let cur=0,ended=false;
-    const end=()=>{if(ended)return;ended=true;const w=sc[0]>sc[1];feed(4,`경기 종료 ${sc[0]} : ${sc[1]} ${w?'승리':'패배'}`,'end');
+    const end=()=>{if(ended)return;ended=true;const w=sc[0]>sc[1];if(!cfg.contest)feed(4,`경기 종료 ${sc[0]} : ${sc[1]} ${w?'승리':'패배'}`,'end');
       const he=$('#hend');if(he)he.innerHTML=cfg.endHTML?cfg.endHTML(sc):`<div class="hbtn"><button class="btn" id="lvok">확인</button></div>`;const sk=$('#hskip');if(sk)sk.remove();const sp=$('#lvsp');if(sp)sp.remove();if(cfg.bindEnd)cfg.bindEnd(close);const b=$('#lvok');if(b)b.onclick=close};
     (async()=>{draw();await new Promise(r=>setTimeout(r,250));
+      if(cfg.contest){/* 3D가 뜰 때까지 잠깐 기다렸다가 */await new Promise(r=>{const t0=Date.now(),w=()=>R3||closed||Date.now()-t0>8000||window.NO3D||!location.protocol.startsWith('http')?r():setTimeout(w,150);w()});await contestRun();end();return}
       let lastQ=1;
       for(cur=0;cur<poss.length;cur++){
         if(closed||skip)return;
@@ -4338,7 +4412,7 @@ function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML='
 
 /* ---------- 업데이트 내역 ---------- */
 const CHANGES=[
- ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드 이벤트: 덩크 콘테스트(결승 덩크를 직접 고름)나 3점슛 콘테스트에 나갈 수 있어요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가']],
+ ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가']],
  ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
  ['1.7','11월 22일',['난이도 완화: 80까지는 잘 크고, 90 초중반부터 어려워져요','숨은 세대급 재능(약 3%)은 OVR 99까지 갈 수 있어요','드래프트 지명이 쉬워졌어요','훈련비가 시즌마다 조금씩 올라요','평판은 높을수록 덜 오르고, 활약이 없으면 식어요. 연봉·출전 시간에 더 크게 반영돼요','노화가 2살쯤 늦게 시작돼요','중계 건너뛰기 누르면 승부처 선택도 자동으로 넘어가요','중계·SNS 영어 문구를 한글로']],
  ['1.6','11월 21일',['장비는 농구화만, 활약하면 시그니처 농구화가 버전별로 나와요','리그 6개 추가: 스페인 ACB, 튀르키예 BSL, 프랑스 LNB, 이탈리아 LBA, 독일 BBL, 필리핀 PBA','시즌 결산에 MVP 투표 순위·개인 순위, 베스트 5, 시즌 합계·3점슛 개수, 실제 NBA 신기록 표시','명예의 전당 베스트 5 (역대·오늘)','개인 수상은 정규리그 MVP·파이널 MVP만 남기고 나머지는 시즌 결산에 표시','감독·구단주 모드 제거 (선수 커리어에 집중)','스카우트 평가 표시 제거','상점 훈련과 사치품이 시즌마다 랜덤으로 들어와요']],
