@@ -179,6 +179,7 @@ textarea{width:100%;min-height:80px;border:0;background:var(--g);border-radius:1
 .gcd{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;pointer-events:none;background:rgba(0,0,0,.25)}.gcd b{font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 12px #000}.gcd span{margin-top:6px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}.gcd.pop b{animation:gcdp .7s ease-out}@keyframes gcdp{0%{transform:scale(1.8);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.9}}
 .gwrap{position:absolute;left:7%;right:7%;bottom:12px;z-index:6;display:none;line-height:1.3;text-align:center;pointer-events:none}.glb{margin:0 0 6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}.gbar{position:relative;height:16px;border-radius:8px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.8);overflow:hidden}.gzone{position:absolute;top:0;bottom:0;background:#2fbf71}.gpf{position:absolute;top:0;bottom:0;background:#a7f3c4}.gnd{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff}.gres{margin:6px 0 0;font-size:18px;font-weight:900;min-height:22px;text-shadow:0 1px 4px #000}.gres.pf{color:#7dffb3}.gres.ok{color:#fff}.gres.ng{color:#ff8a8a}.gtap{margin:0 0 10px;font-size:20px;padding:16px}
 .rkpg{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 2px}.rkpg .btn{flex:0 0 auto;width:auto;padding:10px 14px;font-size:14px}.rkpg span{font-size:13px;color:var(--sub)}
+.cmpc{text-align:center}.cmrv{text-align:center;padding:6px 0}.cmq{margin:10px 0 0;font-size:15px;color:var(--sub)}.cmpop{animation:cmpop .7s .25s both cubic-bezier(.2,1.4,.4,1)}@keyframes cmpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}.cmpe{margin:0;font-size:12px;font-weight:800;color:#f04452;letter-spacing:1px}.cmpn{display:block;margin:6px 0 2px;font-size:28px;font-weight:900}.cmpd{margin:0 0 12px;color:var(--sub);font-size:14px}.cmpb{height:8px;border-radius:4px;background:#e9edf2;overflow:hidden;margin:0 auto;max-width:260px}.cmpb i{display:block;height:100%;background:#3182f6}.cmpp{margin:6px 0 10px;font-size:13px;font-weight:700;color:#3182f6}.cmpw{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cmpw li{font-size:12px;font-weight:600;background:#f2f4f6;border-radius:999px;padding:5px 10px}
 .tdot{position:absolute;top:1px;left:calc(50% + 7px);width:8px;height:8px;border-radius:50%;background:#f04452;border:1.5px solid #fff}
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:30}
 .tabbar button{position:relative;flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#b0b8c1;font-weight:500}
@@ -2891,7 +2892,7 @@ function endCareer(){
   const e={name:p.name,nat:p.nat,pos:p.pos,num:p.num,seasons:p.log.length,teams:p.teams.slice(0,6),pts:p.tot.pts,gp:p.tot.gp,hi:p.hi.pts,titles:p.titles.length,mvp:HN.filter(a=>/정규리그 MVP/.test(a)).length,nbamvp:HN.filter(a=>/NBA 정규리그 MVP/.test(a)).length,povr:Math.max(0,...(p.log||[]).map(e=>+e.ovr||+e.o||0),curOvr()),awn:HN.length,allstar:HN.filter(a=>/올스타/.test(a)).length,medals:p.nt.medals.length,score:sc,hv:2,hofs:(p.hof||[]).map(h=>h.n),ret:(p.retNum||[]).map(r=>r.team),when:new Date().toISOString().slice(0,10),a:{skin:p.skin,hair:p.hair,hairc:p.hairc,eyec:p.eyec,eyes:p.eyes,mouth:p.mouth,band:p.band,fw:p.fw,ey:p.ey,es:p.es,esz:p.esz,by:p.by,ny:p.ny,my:p.my,num:p.num}};
   /* 감독·구단주 모드는 없어짐: 선수 기록만 남김 */
   const hof=store.get('b2r_hof')||[];hof.push(e);store.set('b2r_hof',hof);ghPush(e);
-  G.done=true;G.final=e;G.q=[];
+  G.done=true;G.final=e;G.q=[];try{e.comp=compOf(p)}catch(err){}
 }
 
 /* ---------- avatar ---------- */
@@ -4164,7 +4165,7 @@ document.addEventListener('click',e=>{
 function render(){
   const app=$('#app');document.body.classList.toggle('tabs',!!(G&&!G.done&&!G.q.length));document.body.classList.toggle('noabout',!!(G||ui.wiz));
   if(!G){if(ui.wiz)return renderWizard();app.innerHTML=renderIntro();bindIntro();return}
-  if(G.done){app.innerHTML=renderEnd();ghBind();{const rg=$('#reelgo');if(rg)rg.onclick=()=>playReel()}if(!G.reelSeen)setTimeout(()=>playReel(),60);$('#newg').onclick=()=>{G=null;store.set('b2r_game2',null);D=draft0();ui.wiz=0;render()};return}
+  if(G.done){app.innerHTML=renderEnd();ghBind();{const rg=$('#reelgo');if(rg)rg.onclick=()=>playReel()}if(!G.compSeen&&G.final&&G.final.comp){G.compSeen=1;save();setTimeout(compReveal,80)}else if(!G.reelSeen)setTimeout(()=>playReel(),60);$('#newg').onclick=()=>{G=null;store.set('b2r_game2',null);D=draft0();ui.wiz=0;render()};return}
   if(G.q.length){
     const e=G.q[0];
     if(e.type==='cut'){if($('#cut').classList.contains('on')){app.innerHTML='';return}G.q.shift();reelLogCut(e.cut);save();showCut(e.cut,()=>{render()});return render()}
@@ -4450,7 +4451,7 @@ function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML='
 
 /* ---------- 업데이트 내역 ---------- */
 const CHANGES=[
- ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크: 공중 동작은 길게, 림 매달림은 짧게. 360 토마호크는 실제로 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','랭킹 100위 이후도 페이지를 넘겨 볼 수 있어요']],
+ ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크: 공중 동작은 길게, 림 매달림은 짧게. 360 토마호크는 실제로 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','랭킹 100위 이후도 페이지를 넘겨 볼 수 있어요','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
  ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
  ['1.7','11월 22일',['난이도 완화: 80까지는 잘 크고, 90 초중반부터 어려워져요','숨은 세대급 재능(약 3%)은 OVR 99까지 갈 수 있어요','드래프트 지명이 쉬워졌어요','훈련비가 시즌마다 조금씩 올라요','평판은 높을수록 덜 오르고, 활약이 없으면 식어요. 연봉·출전 시간에 더 크게 반영돼요','노화가 2살쯤 늦게 시작돼요','중계 건너뛰기 누르면 승부처 선택도 자동으로 넘어가요','중계·SNS 영어 문구를 한글로']],
  ['1.6','11월 21일',['장비는 농구화만, 활약하면 시그니처 농구화가 버전별로 나와요','리그 6개 추가: 스페인 ACB, 튀르키예 BSL, 프랑스 LNB, 이탈리아 LBA, 독일 BBL, 필리핀 PBA','시즌 결산에 MVP 투표 순위·개인 순위, 베스트 5, 시즌 합계·3점슛 개수, 실제 NBA 신기록 표시','명예의 전당 베스트 5 (역대·오늘)','개인 수상은 정규리그 MVP·파이널 MVP만 남기고 나머지는 시즌 결산에 표시','감독·구단주 모드 제거 (선수 커리어에 집중)','스카우트 평가 표시 제거','상점 훈련과 사치품이 시즌마다 랜덤으로 들어와요']],
@@ -5327,9 +5328,121 @@ function playReel(onDone){
   ui.querySelector('.rl-skip').onclick=e=>{e.stopPropagation();finish()};
   next();
 }
+/* ---------- 닮은 실제 선수 ----------
+   [이름, 포지션, 키, 급(1 역대급 ~ 5 롤플레이어), 리그, [3점, 미드, 플레이메이킹, 골밑 득점, 리바운드, 앞선 수비, 림 보호, 운동능력, 힘], 한 줄 소개] */
+const COMPS=[
+['스테판 커리','PG',188,1,'NBA',[10,9,8,6,3,5,2,7,3],'역사상 최고의 3점 슈터'],
+['르브론 제임스','SF',206,1,'NBA',[6,7,10,8,7,7,6,9,10],'뭐든 다 하는 괴물 포워드'],
+['마이클 조던','SG',198,1,'NBA',[4,10,7,9,6,9,4,10,7],'미드레인지 득점과 수비를 다 가진 승부사'],
+['코비 브라이언트','SG',198,1,'NBA',[6,10,6,8,5,8,3,8,6],'페이더웨이와 집념의 스코어러'],
+['샤킬 오닐','C',216,1,'NBA',[1,3,4,10,10,5,8,7,10],'힘으로 골밑을 지배한 센터'],
+['팀 던컨','PF',211,1,'NBA',[2,7,5,9,9,7,9,5,8],'기본기의 정석, 뱅크샷 빅맨'],
+['카림 압둘자바','C',218,1,'NBA',[1,8,5,10,9,6,9,6,7],'스카이훅의 득점 기계'],
+['매직 존슨','PG',206,1,'NBA',[4,6,10,8,7,5,3,7,7],'큰 키의 패스 마술사'],
+['래리 버드','SF',206,1,'NBA',[9,9,9,7,8,6,4,4,6],'슈팅과 농구 지능의 포워드'],
+['하킴 올라주원','C',213,1,'NBA',[1,6,5,10,9,7,10,8,8],'드림 셰이크 풋워크와 블록'],
+['케빈 듀란트','SF',211,1,'NBA',[9,10,6,8,7,5,6,7,4],'큰 키의 순수 스코어러'],
+['니콜라 요키치','C',211,1,'NBA',[6,8,10,8,9,4,4,3,8],'패스하는 센터'],
+['야니스 아데토쿤보','PF',211,1,'NBA',[3,4,7,10,9,7,8,10,9],'폭발적인 돌파의 그리스 괴인'],
+['디르크 노비츠키','PF',213,2,'NBA',[8,10,5,6,7,4,5,4,6],'한 발 페이더웨이의 장신 슈터'],
+['케빈 가넷','PF',211,2,'NBA',[2,8,6,7,9,8,9,8,7],'수비까지 다 되는 다재다능 빅맨'],
+['앨런 아이버슨','PG',183,2,'NBA',[5,8,8,8,3,7,1,10,3],'작은 키의 크로스오버 스코어러'],
+['스티브 내시','PG',191,2,'NBA',[9,9,10,4,3,3,1,5,3],'정확한 슈팅의 포인트가드'],
+['크리스 폴','PG',183,2,'NBA',[7,9,10,5,4,8,2,6,4],'경기를 지휘하는 포인트 갓'],
+['제이슨 키드','PG',193,2,'NBA',[6,4,10,5,6,8,3,6,6],'리바운드까지 잡는 패스 장인'],
+['러셀 웨스트브룩','PG',191,2,'NBA',[4,6,9,8,7,6,3,10,7],'폭주 기관차 트리플더블'],
+['제임스 하든','SG',196,2,'NBA',[9,6,10,8,5,5,3,6,7],'스텝백과 자유투 유도의 달인'],
+['드웨인 웨이드','SG',193,2,'NBA',[3,7,7,10,5,7,6,9,6],'유로스텝 돌파와 블록하는 가드'],
+['데미안 릴라드','PG',188,2,'NBA',[10,7,8,7,4,4,1,6,5],'로고 3점과 클러치'],
+['카와이 레너드','SF',201,2,'NBA',[7,9,5,7,7,10,5,7,8],'공수 겸장 조용한 에이스'],
+['트레이시 맥그레이디','SF',203,2,'NBA',[7,9,7,8,6,6,4,8,5],'우아한 득점 기술자'],
+['카이리 어빙','PG',188,2,'NBA',[9,9,8,10,4,4,1,7,4],'역대급 볼 핸들링과 마무리'],
+['앤서니 데이비스','PF',208,2,'NBA',[3,7,4,9,10,8,10,8,7],'림을 지키는 공수 빅맨'],
+['조엘 엠비드','C',213,2,'NBA',[6,9,5,10,10,7,8,5,9],'기술까지 갖춘 거구 센터'],
+['드와이트 하워드','C',211,2,'NBA',[1,2,3,9,10,7,10,9,10],'림 보호와 리바운드의 슈퍼맨'],
+['지미 버틀러','SF',201,3,'NBA',[5,7,6,8,6,9,4,7,8],'터프한 투웨이 윙'],
+['폴 피어스','SF',201,3,'NBA',[8,8,6,7,6,6,3,5,7],'노련한 클러치 스코어러'],
+['레이 앨런','SG',196,3,'NBA',[10,8,5,5,4,5,1,6,4],'교과서 같은 슈팅폼'],
+['레지 밀러','SG',201,3,'NBA',[10,8,4,4,3,4,1,5,3],'클러치 3점 슈터'],
+['클레이 톰프슨','SG',198,3,'NBA',[10,8,3,4,4,8,2,5,5],'캐치앤슛과 앞선 수비'],
+['빈스 카터','SF',198,3,'NBA',[7,7,5,8,5,5,3,10,6],'하늘을 나는 덩크 아티스트'],
+['카멜로 앤서니','SF',203,3,'NBA',[7,9,4,8,6,4,3,6,8],'득점 장인 포워드'],
+['스코티 피펜','SF',203,3,'NBA',[5,6,8,6,6,10,6,8,6],'만능 수비 포워드'],
+['마누 지노빌리','SG',198,3,'NBA',[8,7,8,7,4,6,2,7,4],'유로스텝의 벤치 에이스'],
+['토니 파커','PG',188,3,'NBA',[4,8,8,9,3,5,1,9,3],'돌파와 플로터의 포인트가드'],
+['라존 론도','PG',185,3,'NBA',[2,4,10,6,6,8,2,7,4],'슈팅 대신 패스로 승부하는 가드'],
+['카일 라우리','PG',183,3,'NBA',[8,6,8,6,5,8,2,5,8],'몸 사리지 않는 터프 가드'],
+['즈루 할러데이','PG',191,3,'NBA',[7,7,7,6,5,10,3,7,8],'공수 균형의 수비형 가드'],
+['폴 조지','SF',203,3,'NBA',[9,8,6,6,6,8,4,7,6],'슈팅 되는 투웨이 윙'],
+['파우 가솔','PF',213,3,'NBA',[2,8,7,8,9,5,7,3,6],'패스하는 기술파 빅맨'],
+['야오밍','C',229,3,'NBA',[1,8,4,9,9,4,8,2,7],'부드러운 터치의 장신 센터'],
+['크리스 웨버','PF',208,3,'NBA',[3,7,8,8,9,5,6,7,7],'패스 되는 파워포워드'],
+['블레이크 그리핀','PF',208,3,'NBA',[5,6,7,9,8,4,4,9,9],'덩크로 시작해 만능이 된 포워드'],
+['루디 고베어','C',216,3,'NBA',[1,1,2,7,10,6,10,5,8],'블록 장인 수비 센터'],
+['데빈 부커','SG',198,3,'NBA',[8,10,6,7,4,4,2,6,5],'미드레인지 득점 장인'],
+['데니스 로드맨','PF',201,4,'NBA',[1,2,4,4,10,10,7,8,8],'리바운드와 수비에 미친 사람'],
+['벤 월러스','C',206,4,'NBA',[1,1,3,4,10,8,10,8,10],'작은 키로 림을 지킨 수비 센터'],
+['드레이먼드 그린','PF',198,4,'NBA',[4,3,9,5,7,9,7,6,8],'수비와 패스로 팀을 움직이는 엔진'],
+['안드레 이궈달라','SF',198,4,'NBA',[6,5,7,5,5,9,4,8,6],'수비 잘하는 살림꾼 윙'],
+['마커스 스마트','PG',191,4,'NBA',[6,4,7,5,4,10,3,6,8],'몸으로 막는 수비 리더'],
+['디안드레 조던','C',211,4,'NBA',[1,1,2,7,10,5,9,9,8],'앨리웁과 리바운드의 운동능력 센터'],
+['알 호포드','C',206,4,'NBA',[7,7,6,6,7,6,6,4,6],'3점 쏘는 영리한 빅맨'],
+['마이크 콘리','PG',185,4,'NBA',[8,6,8,5,3,7,1,5,4],'안정적인 정통 포인트가드'],
+['토니 앨런','SG',193,5,'NBA',[2,4,4,5,4,10,3,7,7],'에이스 전담 수비수'],
+['브루스 보웬','SF',201,5,'NBA',[8,3,2,2,3,10,4,6,6],'코너 3점과 끈질긴 수비'],
+['카일 코버','SF',201,5,'NBA',[10,7,2,2,4,4,2,3,3],'오직 슛 하나로 버틴 슈터'],
+['스티븐 애덤스','C',211,5,'NBA',[1,1,4,6,9,5,7,4,10],'스크린과 몸싸움의 일꾼'],
+['J.J. 레딕','SG',193,5,'NBA',[10,8,4,2,2,3,1,4,3],'쉬지 않고 뛰며 쏘는 슈터'],
+['루 윌리엄스','SG',185,5,'NBA',[7,8,6,7,2,2,1,6,3],'벤치에서 나오는 득점원'],
+['로버트 오리','PF',208,5,'NBA',[8,5,4,4,6,6,6,5,6],'큰 경기에 강한 빅샷 롭'],
+['데릭 피셔','PG',185,5,'NBA',[8,5,5,3,2,6,1,4,6],'우승 반지 많은 베테랑 가드'],
+['허재','SG',188,1,'KBL',[7,9,7,8,4,6,1,7,5],'한국 농구의 대통령'],
+['서장훈','C',207,1,'KBL',[3,9,3,9,8,4,6,3,7],'국보급 센터'],
+['양동근','PG',181,2,'KBL',[7,6,8,6,4,9,1,7,6],'수비와 승리를 부르는 철인 가드'],
+['김주성','PF',205,2,'KBL',[5,7,5,7,8,7,9,6,6],'블록과 다재다능의 빅맨'],
+['이상민','PG',183,2,'KBL',[6,7,10,6,3,5,1,6,4],'컴퓨터 가드'],
+['오세근','C',200,2,'KBL',[3,8,5,8,8,6,6,4,9],'힘과 기술의 토종 빅맨'],
+['문경은','SF',190,3,'KBL',[10,7,3,3,3,4,1,4,4],'람보 슈터'],
+['현주엽','PF',195,3,'KBL',[3,5,8,8,6,4,3,6,9],'패스하는 포인트 포워드'],
+['하승진','C',221,3,'KBL',[1,3,2,8,9,4,8,2,9],'한국 최장신 센터'],
+['허웅','SG',186,3,'KBL',[8,8,6,6,3,5,1,6,4],'득점력 있는 슈팅가드'],
+['라건아','C',199,1,'KBL',[1,5,3,9,10,5,7,7,9],'리바운드 기계 센터'],
+['추승균','SF',190,2,'KBL',[7,8,5,6,4,7,2,5,5],'소리 없이 강한 포워드'],
+['김선형','PG',187,2,'KBL',[6,7,8,8,3,6,1,9,5],'스피드로 찢는 돌파 가드'],
+['조성원','SG',180,3,'KBL',[9,7,5,5,3,4,1,7,3],'캥거루 슈터']];
+const CDIM=['3점슛','미드레인지','플레이메이킹','골밑 득점','리바운드','앞선 수비','림 보호','운동능력','힘'];
+function compOf(p){
+  const x=p.x||{},v=[x.three,x.mid,(x.handle+x.pass)/2,x.inside,x.reb,(x.perD+x.stl)/2,(x.intD+x.blk)/2,(x.spd+x.jmp)/2,x.str].map(n=>+n||50);
+  const nz=a=>{const m=a.reduce((s,n)=>s+n,0)/a.length,sd=Math.sqrt(a.reduce((s,n)=>s+(n-m)*(n-m),0)/a.length)||1;return a.map(n=>(n-m)/sd)};
+  const pv=nz(v),HN=honors(p),A=re=>HN.filter(a=>re.test(a)).length;
+  const peak=Math.max(0,...(p.log||[]).map(e=>+e.ovr||0),curOvr());
+  /* 주로 뛴 리그: 시즌 수 기준 */
+  const cnt={};(p.log||[]).filter(e=>L[e.lg]&&L[e.lg].pro).forEach(e=>cnt[e.lg]=(cnt[e.lg]||0)+1);const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'NBA';
+  const kbl=main==='KBL'||main==='MIL'||(cnt.KBL||0)>=(cnt.NBA||0)&&(cnt.KBL||0)>0&&!(cnt.NBA>=3);
+  let tier;
+  if(kbl){const mv=A(/KBL 정규리그 MVP/),ti=p.titles.filter(t=>/KBL/.test(t)).length;tier=mv>=6&&ti>=3||mv>=8?1:mv>=3||ti>=4?2:mv>=1||peak>=82||A(/KBL 베스트5/)>=3?3:peak>=76?4:5}
+  else{const nm=A(/NBA 정규리그 MVP/),as=A(/NBA 올스타$/),fn=A(/NBA 파이널 MVP/);const nbaY=cnt.NBA||0;
+    tier=nm>=4||nm>=3&&(fn>=2||peak>=96)||peak>=99?1:nm>=1||fn>=1||peak>=95||as>=8?2:as>=3||peak>=90?3:nbaY>=5&&peak>=84?4:5}
+  const gp=Math.max(1,p.tot.gp||1),rpg=(p.tot.reb||0)/gp,apg=(p.tot.ast||0)/gp;
+  const PI=k=>POS.indexOf(k),h=+p.h||198,pool=COMPS.filter(c=>kbl?c[4]==='KBL'||c[3]>=4:c[4]==='NBA');
+  const out=pool.map(c=>{const cv=nz(c[5]);let pd=0;for(let i=0;i<cv.length;i++)pd+=(pv[i]-cv[i])**2;pd=Math.sqrt(pd/cv.length);
+    const dp=Math.abs(PI(p.pos)-PI(c[1])),posP=dp===0?0:dp===1?.45:1.3,hP=Math.abs(h-c[2])/9,tP=Math.abs(tier-c[3])*.75;
+    /* 기록 모양: 리바운드·어시스트가 많은 쪽인지 */const st=(apg>6?(c[5][2]>=8?0:.35):0)+(rpg>9?(c[5][4]>=8?0:.35):0)+(c[4]==='KBL'&&!kbl?.6:0);
+    return{c,d:pd*1.7+posP+hP+tP+st}}).sort((a,b)=>a.d-b.d);
+  const top=out[0],c=top.c,cv=c[5];
+  const mine=pv.map((n,i)=>[n,i]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([,i])=>CDIM[i]);
+  const why=[];if(c[1]===p.pos)why.push(`같은 ${POSN[p.pos]}`);else why.push(`${POSN[c[1]]}에 가까운 플레이`);
+  if(Math.abs(h-c[2])<=5)why.push(`비슷한 체격(${c[2]}cm)`);
+  why.push(`강점이 ${mine.join('·')}`);
+  why.push(['역대급 커리어','MVP급 커리어','올스타급 커리어','오래 뛴 주전급 커리어','팀에 꼭 필요한 롤플레이어'][tier-1]);
+  return{name:c[0],desc:c[6],pct:Math.round(clamp(100-top.d*14,55,98)),why,alts:out.slice(1,3).map(o=>o.c[0]),tier}}
+/* 은퇴 직후: 닮은 실제 선수 공개 */
+function compReveal(){const cp=G.final&&G.final.comp;if(!cp){playReel();return}
+  openSheet(`<div class="cmrv"><p class="cmpe">은퇴 · 스카우팅 리포트</p><p class="cmq">${esc(G.p.name)}와 가장 닮은 선수는…</p><b class="cmpn cmpop">${esc(cp.name)}</b><p class="cmpd">${esc(cp.desc)}</p><div class="cmpb"><i style="width:${cp.pct}%"></i></div><p class="cmpp">닮은 정도 ${cp.pct}%</p><ul class="cmpw">${cp.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="sub" style="margin:10px 0 16px">비슷한 스타일: ${cp.alts.map(esc).join(', ')}</p><button class="btn" id="cmgo">인생 다시 보기</button></div>`,()=>{$('#cmgo').onclick=()=>{closeSheet();if(!G.reelSeen)playReel()}})}
 function renderEnd(){
-  const e=G.final,p=G.p;
+  const e=G.final,p=G.p;if(!e.comp){try{e.comp=compOf(p);save()}catch(err){e.comp=null}}const cp=e.comp;
   return `<div class="bar0"><b>커리어 끝</b></div><div class="card center"><div class="bigav">${avatarBox(p,180,{full:1,pose:'shoot',maxH:'320px'})}</div>${head(`${POSN[e.pos]} · 선수 ${e.seasons}시즌`,`${e.name}의\n농구 인생`)}</div>
+  ${cp?`<div class="card cmpc"><p class="cmpe">가장 닮은 실제 선수</p><b class="cmpn">${esc(cp.name)}</b><p class="cmpd">${esc(cp.desc)}</p><div class="cmpb"><i style="width:${cp.pct}%"></i></div><p class="cmpp">닮은 정도 ${cp.pct}%</p><ul class="cmpw">${cp.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="sub" style="margin:8px 0 0">비슷한 스타일: ${cp.alts.map(esc).join(', ')}</p></div>`:''}
   <div class="card">${rows([['통산',`${e.gp}경기 ${e.pts.toLocaleString()}득점`],['우승',e.titles+'회'],...(e.nbamvp?[['NBA MVP',e.nbamvp+'회']]:[]),['정규리그 MVP',e.mvp+'회'],['올스타',e.allstar+'회'],['국가대표 메달',e.medals+'개'],...(G.coach?[['지도자',`${e.crec} · 우승 ${e.ctitles}회`]]:[]),['레거시 점수',e.score,'blue']])}</div>${(p.hof||[]).length||(p.retNum||[]).length?`<div class="card"><div class="ch"><h2>명예의 전당 · 영구결번</h2></div>${(p.hof||[]).map(h=>`<p class="li0">🏛️ ${esc(h.n)} 헌액${h.first?' (첫 해 헌액)':''}</p>`).join('')}${(p.retNum||[]).map(r=>`<p class="li0">👕 ${esc(r.team)} #${r.num} 영구결번</p>`).join('')}</div>`:''}
   <div class="card" id="ghof">${ghofInner()}</div>
   <div class="card list"><button class="li" id="reelgo"><div class="f1"><b>인생 다시 보기</b><span>커리어 전체를 처음부터 다시 봐요</span></div>${ICON.chev}</button></div>
