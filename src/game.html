@@ -1333,7 +1333,10 @@ function contestGo(kind,o){
   const me={name:p.name,pos:p.pos,p,stats:{},bas:[]},home={abbr:ABBR(team),cols:teamColors(team),names:rosterNames(lg,team),logo:logoOf(team)};
   let cfg,pre=null;
   if(kind==='dunk'){const nm=shuffle(['자이언 고든','잭 존스','드숀 밀러','맥 맥클렁','오비 브라운','아론 윌리엄스','제일런 그린']).slice(0,3);
-    const opps=nm.map(n=>{const b=ri(44,49),fd=shuffle(ODUNK.slice()).slice(0,2);return{name:n,r1best:b,r1d:pick(ODUNK),r1:b+ri(38,47),fd,fs:[ri(43,50),ri(43,50)]}});
+    /* 상대 점수는 실제로 한 덩크의 점수 범위 안에서: 어려운 덩크일수록 높게 */
+    const oDk=()=>{const w=DUNKS.map(d=>1+d.d),t=w.reduce((a,b)=>a+b,0);let r=R()*t;for(let i=0;i<DUNKS.length;i++){r-=w[i];if(r<=0)return DUNKS[i]}return DUNKS[0]};
+    const oSc=d=>clamp(R()<.82?ri(d.lo,d.hi):ri(d.lo-4,d.lo-1),30,50);
+    const opps=nm.map(n=>{const a=oDk(),b=oDk(),sa=oSc(a),sb=oSc(b),best=sa>=sb?[a,sa]:[b,sb],f1=oDk(),f2=oDk();return{name:n,r1best:best[1],r1d:[best[0].n,best[0].mv],r1:sa+sb,fd:[[f1.n,f1.mv],[f2.n,f2.mv]],fs:[oSc(f1),oSc(f2)]}});
     c.opp=opps.slice().sort((a,b)=>b.r1-a.r1)[0].name;cfg={kind,T:1050,opps}}
   else{pre={r1:t3round(),cut:ri(19,23),os:ri(21,28),opp:pick(['스테판','데빈','데이미언','클레이','타이리스','버디'])+' '+pick(['힐드','부커','릴라드','톰프슨','할리버튼','커리'])};
     if(pre.r1<pre.cut){G.q.shift();G.q.unshift(threeContest(pre));return}
@@ -2158,7 +2161,7 @@ function liveGame(cfg){
         const park=async(o,i)=>{tg=new Map();tg.set(o,[60+i*4,44]);await move(rt(500),tg)};
         /* 덩크 고르기 (중계 화면 아래) */
         const choose=(used,label)=>new Promise(res=>{if(skip||closed){res(pick(DUNKS));return}const box=document.createElement('div');box.className='lvcl clutch';
-          box.innerHTML=`<p class="eye">${esc(label)}</p><b>어떤 덩크를 할까요?</b><span>어려울수록 점수는 높고 게이지 초록 칸은 좁아요. 같은 덩크를 또 하면 -3점.</span><div class="copts">${DUNKS.map((d,i)=>`<button class="copt" data-di="${i}"><i>${d.lo}~${d.hi}</i><span>${esc(d.n)}${used.includes(d.k)?' · 이미 함':''}<small style="display:block;opacity:.7;font-size:11px">${dunkW(d)>=.2?'타이밍 여유':dunkW(d)>=.12?'타이밍 보통':'타이밍 빡빡'}</small></span></button>`).join('')}</div>`;
+          box.innerHTML=`<p class="eye">${esc(label)}</p><b>어떤 덩크를 할까요?</b><span>어려울수록 점수는 높고 게이지 초록 칸은 좁아요. 같은 덩크를 또 하면 -3점.</span><div class="copts">${DUNKS.map((d,i)=>`<button class="copt" data-di="${i}"><i class="cpw">${d.lo}~${d.hi}점</i><span>${esc(d.n)}${used.includes(d.k)?' · 이미 함':''}<small style="display:block;opacity:.7;font-size:11px">${dunkW(d)>=.2?'타이밍 여유':dunkW(d)>=.12?'타이밍 보통':'타이밍 빡빡'}</small></span></button>`).join('')}</div>`;
           $('.lvc').after(box);box.querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{box.remove();res(DUNKS[+b.dataset.di])});
           const sk=setInterval(()=>{if(skip||closed){clearInterval(sk);box.remove();res(pick(DUNKS))}},200);box.addEventListener('click',()=>clearInterval(sk),{once:true})});
         const myDunk=async(used,label)=>{const d=await choose(used,label);const auto=R()<dunkOk(d)?rf(0,1):rf(1.2,3);
@@ -5651,6 +5654,6 @@ try{if(chSeen()!==CH_LATEST){if(G&&G.p)setTimeout(openChanges,600);else chMark()
 .draft-live .draft-labels small{display:block;font-size:10px;font-weight:600;color:#b8c9e4;margin-top:2px}
 </style>
 <style id="press-pix-v1">.press-pix{margin:8px 0 16px;border-radius:14px;overflow:hidden;background:#0b1427}.press-pix img{display:block;width:100%;height:auto;image-rendering:pixelated}</style>
-<style id="clutch-v1">.clutch{margin:14px 0 6px;padding:16px;border-radius:8px;background:#fff;color:#191f28;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:pop .3s ease}.clutch h2{margin:4px 0 6px;font-size:19px;line-height:1.35}.clutch .copts{display:grid;gap:8px;margin-top:12px}.clutch{box-sizing:border-box;max-width:100%;overflow:hidden}.clutch *{box-sizing:border-box}.clutch .copts{display:flex;flex-direction:column;gap:6px}.clutch .copt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0;padding:12px 14px;border:1px solid #d1d6db;border-radius:6px;background:#fff;color:#191f28;font-size:16px;font-weight:600;text-align:left;line-height:1.35}.clutch .copt i{flex:none;width:24px;height:24px;border-radius:4px;background:#191f28;color:#fff;font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center}.clutch .copt:active{background:#f2f4f6;border-color:#191f28}</style>
+<style id="clutch-v1">.clutch{margin:14px 0 6px;padding:16px;border-radius:8px;background:#fff;color:#191f28;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:pop .3s ease}.clutch h2{margin:4px 0 6px;font-size:19px;line-height:1.35}.clutch .copts{display:grid;gap:8px;margin-top:12px}.clutch{box-sizing:border-box;max-width:100%;overflow:hidden}.clutch *{box-sizing:border-box}.clutch .copts{display:flex;flex-direction:column;gap:6px}.clutch .copt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0;padding:12px 14px;border:1px solid #d1d6db;border-radius:6px;background:#fff;color:#191f28;font-size:16px;font-weight:600;text-align:left;line-height:1.35}.clutch .copt i.cpw{width:auto;min-width:64px;padding:0 6px;white-space:nowrap}.copt i{flex:none;width:24px;height:24px;border-radius:4px;background:#191f28;color:#fff;font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center}.clutch .copt:active{background:#f2f4f6;border-color:#191f28}</style>
 </body>
 </html>
