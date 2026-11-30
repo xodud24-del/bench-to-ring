@@ -178,7 +178,7 @@ textarea{width:100%;min-height:80px;border:0;background:var(--g);border-radius:1
 .vsw{padding:18px 0 4px;text-align:center}.vse{margin:0 0 14px;font-size:30px;font-weight:900;color:#f04452;letter-spacing:-.5px}.vsw.intro .vse{animation:vsin .6s cubic-bezier(.2,1.4,.4,1)}.vsr{display:flex;align-items:center;justify-content:center;gap:6px}.vsp{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.vsf{width:104px;height:104px;border-radius:50%;overflow:hidden;border:4px solid;box-shadow:0 0 0 4px #fff,0 8px 20px rgba(0,0,0,.15);background:#fff}.vsf img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 20%;border-radius:0!important}.vsp b{font-size:16px;margin-top:6px}.vsp span{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.vsp em{font-style:normal;font-size:13px;font-weight:800;color:#3182f6}.vsw.intro .vsp.l{animation:vsl .5s ease-out}.vsw.intro .vsp.r{animation:vsr .5s ease-out}.vsx{font-style:italic;font-size:30px;font-weight:900;color:#191f28;letter-spacing:-1px}.vsw.intro .vsx{animation:vsin .5s .35s both}.vssc{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}.vssc b{font-size:30px;font-weight:900;color:#8b95a1}.vssc b.w{color:#3182f6}.vssc span{font-size:12px;color:var(--sub)}.vsres{margin:12px 0 0;font-size:18px;font-weight:800}@keyframes vsin{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes vsl{0%{transform:translateX(-60px);opacity:0}100%{transform:none;opacity:1}}@keyframes vsr{0%{transform:translateX(60px);opacity:0}100%{transform:none;opacity:1}}
 .gcd{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;pointer-events:none;background:rgba(0,0,0,.25)}.gcd b{font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 12px #000}.gcd span{margin-top:6px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}.gcd.pop b{animation:gcdp .7s ease-out}@keyframes gcdp{0%{transform:scale(1.8);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.9}}
 .gwrap{position:absolute;left:7%;right:7%;bottom:12px;z-index:6;display:none;line-height:1.3;text-align:center;pointer-events:none}.glb{margin:0 0 6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}.gbar{position:relative;height:16px;border-radius:8px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.8);overflow:hidden}.gzone{position:absolute;top:0;bottom:0;background:#2fbf71}.gpf{position:absolute;top:0;bottom:0;background:#a7f3c4}.gnd{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff}.gres{margin:6px 0 0;font-size:18px;font-weight:900;min-height:22px;text-shadow:0 1px 4px #000}.gres.pf{color:#7dffb3}.gres.ok{color:#fff}.gres.ng{color:#ff8a8a}.gtap{margin:0 0 10px;font-size:20px;padding:16px}
-.rkpg{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 2px}.rkpg .btn{flex:0 0 auto;width:auto;padding:10px 14px;font-size:14px}.rkpg span{font-size:13px;color:var(--sub)}
+.awr td{font-size:12px;color:var(--sub);padding-top:0;white-space:normal}.rkpg{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 2px}.rkpg .btn{flex:0 0 auto;width:auto;padding:10px 14px;font-size:14px}.rkpg span{font-size:13px;color:var(--sub)}
 .cmpc{text-align:center}.cmrv{text-align:center;padding:6px 0}.cmq{margin:10px 0 0;font-size:15px;color:var(--sub)}.cmpop{animation:cmpop .7s .25s both cubic-bezier(.2,1.4,.4,1)}@keyframes cmpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}.cmpe{margin:0;font-size:12px;font-weight:800;color:#f04452;letter-spacing:1px}.cmpn{display:block;margin:6px 0 2px;font-size:28px;font-weight:900}.cmpd{margin:0 0 12px;color:var(--sub);font-size:14px}.cmpb{height:8px;border-radius:4px;background:#e9edf2;overflow:hidden;margin:0 auto;max-width:260px}.cmpb i{display:block;height:100%;background:#3182f6}.cmpp{margin:6px 0 10px;font-size:13px;font-weight:700;color:#3182f6}.cmpw{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cmpw li{font-size:12px;font-weight:600;background:#f2f4f6;border-radius:999px;padding:5px 10px}
 .tdot{position:absolute;top:1px;left:calc(50% + 7px);width:8px;height:8px;border-radius:50%;background:#f04452;border:1.5px solid #fff}
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:30}
@@ -2915,6 +2915,7 @@ function endCareer(){
   const p=G.p,c=G.coach,HN=honors(p);if(!p.legacyDone)legacyEvents();
   const sc=Math.round(p.tot.pts/100+p.titles.reduce((t,a)=>t+25*recW(a),0)+HN.filter(a=>/MVP/.test(a)).reduce((t,a)=>t+30*recW(a),0)+HN.filter(a=>/올스타/.test(a)).reduce((t,a)=>t+5*recW(a),0)+p.nt.medals.reduce((t,m)=>t+8*medW(m),0));
   const e={name:p.name,nat:p.nat,pos:p.pos,num:p.num,seasons:p.log.length,teams:p.teams.slice(0,6),pts:p.tot.pts,gp:p.tot.gp,hi:p.hi.pts,titles:p.titles.length,mvp:HN.filter(a=>/정규리그 MVP/.test(a)).length,nbamvp:HN.filter(a=>/NBA 정규리그 MVP/.test(a)).length,povr:Math.max(0,...(p.log||[]).map(e=>+e.ovr||+e.o||0),curOvr()),awn:HN.length,allstar:HN.filter(a=>/올스타/.test(a)).length,medals:p.nt.medals.length,score:sc,hv:2,hofs:(p.hof||[]).map(h=>h.n),ret:(p.retNum||[]).map(r=>r.team),when:new Date().toISOString().slice(0,10),a:{skin:p.skin,hair:p.hair,hairc:p.hairc,eyec:p.eyec,eyes:p.eyes,mouth:p.mouth,band:p.band,fw:p.fw,ey:p.ey,es:p.es,esz:p.esz,by:p.by,ny:p.ny,my:p.my,num:p.num}};
+  try{e.arc=careerArchive(p)}catch(err){}
   /* 감독·구단주 모드는 없어짐: 선수 기록만 남김 */
   const hof=store.get('b2r_hof')||[];hof.push(e);store.set('b2r_hof',hof);ghPush(e);
   G.done=true;G.final=e;G.q=[];try{e.comp=compOf(p)}catch(err){}
@@ -4190,7 +4191,7 @@ document.addEventListener('click',e=>{
 function render(){
   const app=$('#app');document.body.classList.toggle('tabs',!!(G&&!G.done&&!G.q.length));document.body.classList.toggle('noabout',!!(G||ui.wiz));
   if(!G){if(ui.wiz)return renderWizard();app.innerHTML=renderIntro();bindIntro();return}
-  if(G.done){app.innerHTML=renderEnd();ghBind();{const rg=$('#reelgo');if(rg)rg.onclick=()=>playReel()}if(!G.compSeen&&G.final&&G.final.comp){G.compSeen=1;save();setTimeout(compReveal,80)}else if(!G.reelSeen)setTimeout(()=>playReel(),60);$('#newg').onclick=()=>{G=null;store.set('b2r_game2',null);D=draft0();ui.wiz=0;render()};return}
+  if(G.done){app.innerHTML=renderEnd();ghBind();{const rg=$('#reelgo');if(rg)rg.onclick=()=>playReel();const cb=$('#carbtn');if(cb)cb.onclick=()=>careerSheet(G.final);const pb=$('#pastbtn');if(pb)pb.onclick=pastSheet}if(!G.compSeen&&G.final&&G.final.comp){G.compSeen=1;save();setTimeout(compReveal,80)}else if(!G.reelSeen)setTimeout(()=>playReel(),60);$('#newg').onclick=()=>{G=null;store.set('b2r_game2',null);D=draft0();ui.wiz=0;render()};return}
   if(G.q.length){
     const e=G.q[0];
     if(e.type==='cut'){if($('#cut').classList.contains('on')){app.innerHTML='';return}G.q.shift();reelLogCut(e.cut);save();showCut(e.cut,()=>{render()});return render()}
@@ -4369,9 +4370,10 @@ function renderIntro(){
     <p class="b" style="margin-top:8px">${hero?'':'고교 벤치 끝자리에서'}</p>
     <div class="journey">${steps.map((s,i)=>`<div><i class="${i===0?'on':''}"></i><span>${s}</span></div>`).join('')}</div></div>
   <div class="card" id="ghof">${ghofInner()}</div>
+  ${(store.get('b2r_hof')||[]).length?`<div class="card list"><button class="li" id="pastbtn"><div class="f1"><b>지난 선수들</b><span>이 기기에서 은퇴한 선수 ${(store.get('b2r_hof')||[]).length}명의 기록</span></div>${ICON.chev}</button></div>`:''}
   <div class="ctaw"><button class="btn" id="start">새로운 인생 시작하기</button></div>`;
 }
-function bindIntro(){ghBind();$('#start').onclick=()=>{ui.wiz=1;render();window.scrollTo(0,0)}}
+function bindIntro(){ghBind();{const pb=$('#pastbtn');if(pb)pb.onclick=pastSheet}$('#start').onclick=()=>{ui.wiz=1;render();window.scrollTo(0,0)}}
 
 /* ---------- wizard ---------- */
 function wizTop(step,rand){return `<div class="wtop"><button class="ib" id="wback">${ICON.back}</button><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${rand?'<button class="tb" id="wrand">랜덤</button>':'<span style="width:40px"></span>'}</div>`}
@@ -4479,7 +4481,7 @@ function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML='
 
 /* ---------- 업데이트 내역 ---------- */
 const CHANGES=[
- ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크 콘테스트가 4명 1라운드·결승으로 길어졌어요. 덩크 6종을 중계 화면에서 매번 직접 골라요','리버스 덩크는 림을 등지고 꽂아요. 360 토마호크는 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','라이벌전 판정에 MVP·올-NBA 선정과 리바운드·어시스트도 반영','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','랭킹을 50명씩 페이지로 넘겨 볼 수 있어요','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
+ ['1.9','11월 29일',['은퇴한 뒤에도 시즌별 기록과 트로피·연도별 수상을 볼 수 있어요. 처음 화면의 "지난 선수들"에서 예전에 키운 선수 기록도 다시 볼 수 있어요','올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크 콘테스트가 4명 1라운드·결승으로 길어졌어요. 덩크 6종을 중계 화면에서 매번 직접 골라요','리버스 덩크는 림을 등지고 꽂아요. 360 토마호크는 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','라이벌전 판정에 MVP·올-NBA 선정과 리바운드·어시스트도 반영','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','랭킹을 50명씩 페이지로 넘겨 볼 수 있어요','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
  ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
  ['1.7','11월 22일',['난이도 완화: 80까지는 잘 크고, 90 초중반부터 어려워져요','숨은 세대급 재능(약 3%)은 OVR 99까지 갈 수 있어요','드래프트 지명이 쉬워졌어요','훈련비가 시즌마다 조금씩 올라요','평판은 높을수록 덜 오르고, 활약이 없으면 식어요. 연봉·출전 시간에 더 크게 반영돼요','노화가 2살쯤 늦게 시작돼요','중계 건너뛰기 누르면 승부처 선택도 자동으로 넘어가요','중계·SNS 영어 문구를 한글로']],
  ['1.6','11월 21일',['장비는 농구화만, 활약하면 시그니처 농구화가 버전별로 나와요','리그 6개 추가: 스페인 ACB, 튀르키예 BSL, 프랑스 LNB, 이탈리아 LBA, 독일 BBL, 필리핀 PBA','시즌 결산에 MVP 투표 순위·개인 순위, 베스트 5, 시즌 합계·3점슛 개수, 실제 NBA 신기록 표시','명예의 전당 베스트 5 (역대·오늘)','개인 수상은 정규리그 MVP·파이널 MVP만 남기고 나머지는 시즌 결산에 표시','감독·구단주 모드 제거 (선수 커리어에 집중)','스카우트 평가 표시 제거','상점 훈련과 사치품이 시즌마다 랜덤으로 들어와요']],
@@ -4772,7 +4774,7 @@ function tabRec(){
   if(p.awards.length||p.titles.length){const cb=cabinet(p);h+=`<div class="card"><div class="ch"><h2>트로피 장식장</h2><span class="sub">${cb.reduce((a,c)=>a+c[1],0)}개</span></div><div class="cab">${cb.map(([k,n])=>`<div><i>${AWICON(k)}</i><b>${esc(k)}</b><em>×${n}</em></div>`).join('')}</div>${p.awards.length?`<details style="margin-top:8px"><summary class="sub">연도별 수상 보기</summary>${p.awards.map(x=>`<p class="li0">🏅 ${esc(x)}</p>`).join('')}</details>`:''}</div>`}
   {const lg=legacyOf(p);h+=`<div class="card"><div class="ch"><h2>명예의 전당 · 영구결번</h2><span class="sub">은퇴하면 결정돼요</span></div>${p.legacyDone?((p.hof||[]).map(x=>`<p class="li0">🏛️ ${esc(x.n)} 헌액</p>`).join('')+(p.retNum||[]).map(r=>`<p class="li0">👕 ${esc(r.team)} #${r.num} 영구결번</p>`).join('')||'<p class="sub">헌액 · 영구결번 없음</p>'):`${rows([['명예의 전당 전망',lg.hof.length?lg.hof.map(x=>x.n.replace('네이스미스 농구 ','')).join(', '):'아직 부족해요'],['영구결번 전망',lg.ret.length?lg.ret.map(r=>r.team).join(', '):'아직 없어요']])}`}</div>`}
   if(p.nt.medals.length)h+=`<div class="card"><div class="ch"><h2>국가대표 메달</h2></div>${p.nt.medals.map(x=>`<p class="li0">${flag(p.nat)} ${esc(x)}</p>`).join('')}</div>`;
-  h+=`<div class="card"><div class="ch"><h2>명예의 전당</h2><span class="sub">이 기기</span></div>${hof.length?hof.map((e,i)=>`<div class="rank"><b class="no">${i+1}</b><div>${bustImg({...e.a,num:e.num,nat:e.nat,pos:e.pos,name:e.name},40)}</div><div class="f1"><b>${esc(e.name)}</b><span>${e.pos} · ${flag(e.nat)} · ${e.seasons}시즌</span></div><div class="rt"><b>🏆 ${e.titles}</b><span>${e.score}점</span></div></div>`).join(''):'<p class="sub">은퇴한 선수가 아직 없어요.</p>'}</div>`;
+  h+=`<div class="card"><div class="ch"><h2>명예의 전당</h2><span class="sub">이 기기</span></div>${hof.length?hof.map((e,i)=>`<div class="rank pastr2" data-k="${esc(e.when||'')}|${esc(e.name)}|${e.score}" style="cursor:pointer"><b class="no">${i+1}</b><div>${bustImg({...e.a,num:e.num,nat:e.nat,pos:e.pos,name:e.name},40)}</div><div class="f1"><b>${esc(e.name)}</b><span>${e.pos} · ${flag(e.nat)} · ${e.seasons}시즌</span></div><div class="rt"><b>🏆 ${e.titles}</b><span>${e.score}점</span></div></div>`).join(''):'<p class="sub">은퇴한 선수가 아직 없어요.</p>'}</div>`;
   h+=`<div class="card list"><button class="li" id="chbtn"><div class="f1"><b>업데이트 내역${chSeen()!==CH_LATEST?' <i class="tdot" style="position:static;display:inline-block;vertical-align:middle"></i>':''}</b><span>v${CH_LATEST} · 지금까지 바뀐 점</span></div>${ICON.chev}</button><button class="li" id="savebtn"><div class="f1"><b>저장 · 불러오기</b><span>다른 기기로 옮기기</span></div>${ICON.chev}</button><button class="li" id="resetbtn"><div class="f1"><b>처음부터 다시</b><span>지금 커리어를 지워요</span></div>${ICON.chev}</button></div>`;
   return h;
 }
@@ -4791,6 +4793,7 @@ function bindTab(){
   $$('[data-allp]').forEach(b=>b.onclick=()=>openPrompt('전체 프롬프트',allPrompt,true));
   on('logobtn',()=>{logoLg=LOGO_LG.includes(G.p.lg)?G.p.lg:'KBL';openSheet(logoSheet(),bindLogo)});
   on('chbtn',openChanges);
+  $$('.pastr2').forEach(b=>b.onclick=()=>{const [w,n,sc]=b.dataset.k.split('|'),e=(store.get('b2r_hof')||[]).find(v=>String(v.when||'')===w&&v.name===n&&String(v.score)===sc);if(e)careerSheet(e)});
   on('savebtn',()=>openSheet(saveSheet(),bindSaveSheet));
   on('resetbtn',()=>openSheet(`<b class="big">지금 커리어를 지울까요?</b><p class="sub" style="margin:8px 0 16px">명예의 전당 기록은 남아요.</p><div class="two"><button class="btn sec" id="no">취소</button><button class="btn red" id="yes">지우기</button></div>`,()=>{$('#no').onclick=closeSheet;$('#yes').onclick=()=>{closeSheet();G=null;store.set('b2r_game2',null);D=draft0();render()}}));
   bindSlots();
@@ -5467,13 +5470,42 @@ function compOf(p){
 /* 은퇴 직후: 닮은 실제 선수 공개 */
 function compReveal(){const cp=G.final&&G.final.comp;if(!cp){playReel();return}
   openSheet(`<div class="cmrv"><p class="cmpe">은퇴 · 스카우팅 리포트</p><p class="cmq">${esc(G.p.name)}와 가장 닮은 선수는…</p><b class="cmpn cmpop">${esc(cp.name)}</b><p class="cmpd">${esc(cp.desc)}</p><div class="cmpb"><i style="width:${cp.pct}%"></i></div><p class="cmpp">닮은 정도 ${cp.pct}%</p><ul class="cmpw">${cp.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="sub" style="margin:10px 0 16px">비슷한 스타일: ${cp.alts.map(esc).join(', ')}</p><button class="btn" id="cmgo">인생 다시 보기</button></div>`,()=>{$('#cmgo').onclick=()=>{closeSheet();if(!G.reelSeen)playReel()}})}
+/* ---------- 지난 선수 기록 보관 (이 기기에만 저장, 서버로는 안 보냄) ---------- */
+function careerArchive(p){
+  return {log:(p.log||[]).map(e=>({y:e.y,team:e.team,lg:e.lg,gp:e.gp,ppg:e.ppg,rpg:e.rpg,apg:e.apg,grade:e.grade,po:e.po,aw:(e.aw||[]).slice()})),
+    aw:honors(p),ttl:(p.titles||[]).slice(),med:(p.nt&&p.nt.medals||[]).slice(),tot:{reb:p.tot.reb||0,ast:p.tot.ast||0},g40:p.g40||0,td:p.td||0,caps:p.nt?p.nt.caps:0,draft:p.draft||'',earn:p.earn||0,hiY:p.hi?p.hi.year:''}}
+/* 끝난 커리어인데 보관본이 없으면(업데이트 전에 은퇴) 지금 남아 있는 선수 데이터로 채움 */
+function archFill(){if(!G||!G.done||!G.final||!G.p||G.final.arc)return;try{const arc=careerArchive(G.p);G.final.arc=arc;save();
+  const h=store.get('b2r_hof')||[],x=h.find(v=>v.when===G.final.when&&v.name===G.final.name&&v.score===G.final.score);if(x&&!x.arc){x.arc=arc;store.set('b2r_hof',h)}}catch(err){}}
+function careerSheet(e){
+  const a=e.arc,L2=(k,v)=>[k,v];
+  let h=`<div class="rkdh">${bustImg({...e.a,num:e.num,nat:e.nat,pos:e.pos,name:e.name},64)}<div><b class="big">${esc(e.name)}</b><p class="sub">#${e.num} ${esc(e.pos)} · ${flag(e.nat)} ${C[e.nat]?C[e.nat].n:''} · ${e.seasons}시즌${e.when?` · 은퇴 ${esc(e.when)}`:''}</p></div></div>`;
+  const gp=e.gp||0,pg=v=>gp?(v/gp).toFixed(1):'0.0';
+  h+=`<p class="rksec">통산</p>`+rows([L2('경기',gp),L2('득점',`${(e.pts||0).toLocaleString()} (${pg(e.pts||0)})`),...(a?[L2('리바운드',`${a.tot.reb.toLocaleString()} (${pg(a.tot.reb)})`),L2('어시스트',`${a.tot.ast.toLocaleString()} (${pg(a.tot.ast)})`)]:[]),L2('한 경기 최다',e.hi?`${e.hi}점${a&&a.hiY?` (${a.hiY})`:''}`:'—'),...(a?[L2('40득점 · 트리플더블',`${a.g40}회 · ${a.td}회`),L2('국가대표',`${a.caps}경기`)]:[]),L2('레거시 점수',`${e.score}점`)]);
+  if(a&&a.draft)h+=`<p class="sub" style="margin-top:6px">${esc(a.draft)}</p>`;
+  if(a){
+    if(a.ttl.length)h+=`<p class="rksec">우승</p>`+a.ttl.map(x=>`<p class="li0">🏆 ${esc(x)}</p>`).join('');
+    if(a.aw.length||a.ttl.length){const cb=cabinet({awards:a.aw,titles:a.ttl});h+=`<p class="rksec">트로피 장식장 · ${cb.reduce((s,c)=>s+c[1],0)}개</p><div class="cab">${cb.map(([k,n])=>`<div><i>${AWICON(k)}</i><b>${esc(k)}</b><em>×${n}</em></div>`).join('')}</div>${a.aw.length?`<details style="margin-top:8px"><summary class="sub">연도별 수상 보기</summary>${a.aw.map(x=>`<p class="li0">🏅 ${esc(x)}</p>`).join('')}</details>`:''}`}
+  }else h+=rows([L2('우승',`${e.titles}회`),...(e.nbamvp?[L2('NBA MVP',`${e.nbamvp}회`)]:[]),L2('정규리그 MVP',`${e.mvp}회`),L2('올스타',`${e.allstar}회`)]);
+  if((e.hofs||[]).length||(e.ret||[]).length)h+=`<p class="rksec">명예의 전당 · 영구결번</p>${(e.hofs||[]).map(n=>`<p class="li0">🏛️ ${esc(n)} 헌액</p>`).join('')}${(e.ret||[]).map(t=>`<p class="li0">👕 ${esc(t)} #${e.num} 영구결번</p>`).join('')}`;
+  if(a&&a.med.length)h+=`<p class="rksec">국가대표 메달</p>${a.med.map(x=>`<p class="li0">${flag(e.nat)} ${esc(x)}</p>`).join('')}`;
+  if(a&&a.log.length)h+=`<p class="rksec">시즌별 기록</p><div class="scroll"><table><tr><th>시즌</th><th>팀</th><th>경기</th><th>득점</th><th>리바</th><th>어시</th><th>평가</th><th>성적</th></tr>${a.log.slice().reverse().map(s=>`<tr><td>${s.y}</td><td>${esc(s.team)}</td><td>${s.gp}</td><td><b>${s.ppg}</b></td><td>${s.rpg}</td><td>${s.apg}</td><td><b>${s.grade}</b></td><td>${s.po||''}</td></tr>${(s.aw||[]).length?`<tr class="awr"><td></td><td colspan="7">🏅 ${s.aw.map(esc).join(' · ')}</td></tr>`:''}`).join('')}</table></div>`;
+  else if(!a)h+=`<p class="sub" style="margin-top:12px">이 선수는 업데이트 전에 은퇴해서 시즌별 기록과 수상 목록이 저장돼 있지 않아요.</p>`;
+  h+=`<button class="btn sec" id="csx" style="margin-top:14px">닫기</button>`;
+  openSheet(h,()=>{$('#csx').onclick=closeSheet});
+}
+/* 이 기기에서 은퇴한 선수 목록 */
+function pastList(){const hof=(store.get('b2r_hof')||[]).map((e,i)=>({e,i})).reverse();
+  return hof.length?hof.map(({e,i})=>`<button class="rank pastr" data-pi="${i}" style="width:100%;text-align:left;background:none;border:0;padding:8px 0;color:inherit;font:inherit"><div>${bustImg({...e.a,num:e.num,nat:e.nat,pos:e.pos,name:e.name},40)}</div><div class="f1"><b>${esc(e.name)}</b><span>${esc(e.pos)} · ${flag(e.nat)} · ${e.seasons}시즌${e.when?` · ${esc(e.when)}`:''}</span></div><div class="rt"><b>🏆 ${e.titles}</b><span>${e.score}점</span></div></button>`).join(''):'<p class="sub">은퇴한 선수가 아직 없어요.</p>'}
+function bindPast(root){(root||document).querySelectorAll('.pastr').forEach(b=>b.onclick=()=>{const h=store.get('b2r_hof')||[],e=h[+b.dataset.pi];if(e)careerSheet(e)})}
+function pastSheet(){openSheet(`<b class="big">지난 선수들</b><p class="sub" style="margin:6px 0 10px">이 기기에서 은퇴한 선수예요. 눌러서 기록을 봐요.</p><div>${pastList()}</div><button class="btn sec" id="psx" style="margin-top:12px">닫기</button>`,()=>{bindPast($('#sheet'));$('#psx').onclick=closeSheet})}
 function renderEnd(){
-  const e=G.final,p=G.p;if(!e.comp){try{e.comp=compOf(p);save()}catch(err){e.comp=null}}const cp=e.comp;
+  archFill();const e=G.final,p=G.p;if(!e.comp){try{e.comp=compOf(p);save()}catch(err){e.comp=null}}const cp=e.comp;
   return `<div class="bar0"><b>커리어 끝</b></div><div class="card center"><div class="bigav">${avatarBox(p,180,{full:1,pose:'shoot',maxH:'320px'})}</div>${head(`${POSN[e.pos]} · 선수 ${e.seasons}시즌`,`${e.name}의\n농구 인생`)}</div>
   ${cp?`<div class="card cmpc"><p class="cmpe">가장 닮은 실제 선수</p><b class="cmpn">${esc(cp.name)}</b><p class="cmpd">${esc(cp.desc)}</p><div class="cmpb"><i style="width:${cp.pct}%"></i></div><p class="cmpp">닮은 정도 ${cp.pct}%</p><ul class="cmpw">${cp.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="sub" style="margin:8px 0 0">비슷한 스타일: ${cp.alts.map(esc).join(', ')}</p></div>`:''}
   <div class="card">${rows([['통산',`${e.gp}경기 ${e.pts.toLocaleString()}득점`],['우승',e.titles+'회'],...(e.nbamvp?[['NBA MVP',e.nbamvp+'회']]:[]),['정규리그 MVP',e.mvp+'회'],['올스타',e.allstar+'회'],['국가대표 메달',e.medals+'개'],...(G.coach?[['지도자',`${e.crec} · 우승 ${e.ctitles}회`]]:[]),['레거시 점수',e.score,'blue']])}</div>${(p.hof||[]).length||(p.retNum||[]).length?`<div class="card"><div class="ch"><h2>명예의 전당 · 영구결번</h2></div>${(p.hof||[]).map(h=>`<p class="li0">🏛️ ${esc(h.n)} 헌액${h.first?' (첫 해 헌액)':''}</p>`).join('')}${(p.retNum||[]).map(r=>`<p class="li0">👕 ${esc(r.team)} #${r.num} 영구결번</p>`).join('')}</div>`:''}
   <div class="card" id="ghof">${ghofInner()}</div>
-  <div class="card list"><button class="li" id="reelgo"><div class="f1"><b>인생 다시 보기</b><span>커리어 전체를 처음부터 다시 봐요</span></div>${ICON.chev}</button></div>
+  <div class="card list"><button class="li" id="carbtn"><div class="f1"><b>시즌별 기록 · 수상 보기</b><span>시즌 성적, 트로피, 연도별 수상</span></div>${ICON.chev}</button><button class="li" id="reelgo"><div class="f1"><b>인생 다시 보기</b><span>커리어 전체를 처음부터 다시 봐요</span></div>${ICON.chev}</button>${(store.get('b2r_hof')||[]).length>1?`<button class="li" id="pastbtn"><div class="f1"><b>지난 선수들</b><span>이 기기에서 은퇴한 선수 기록</span></div>${ICON.chev}</button>`:''}</div>
   <div class="ctaw"><button class="btn" id="newg">새로운 인생 시작하기</button></div>`;
 }
 
