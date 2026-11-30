@@ -4299,7 +4299,7 @@ function rkSub(){
   if(RK.unsub){RK.unsub();RK.unsub=null}
   const key=RK.sort,sortF=key==='legend'?rkLeg:(a,b)=>(b[key]||0)-(a[key]||0);
   const local=rkLocal().sort(sortF);
-  RK.mine=local[0]||null;RK.myRank=null;RK.myNote='';
+  RK.mine=local[0]||null;RK.myRank=null;RK.myNote='';RK.myOut=0;
   if(!GH.db){RK.rows=local.map(e=>({...e,me:true}));RK.st='local';rkRender();return}
   const f=GH_FS,col=f.collection(GH.db,'hof');
   /* 내 순위: 상위 100명 안이면 목록에서 바로, 밖이면 "나보다 높은 기록 수"만 세어 옴(아주 적은 읽기) */
@@ -4307,21 +4307,21 @@ function rkSub(){
     const i=RK.rows.findIndex(r=>r.me&&r.name===RK.mine.name&&r.pts===RK.mine.pts);if(i>=0){RK.myRank=i+1;return rkRender()}
     const ck='rkme_'+key+'_'+RK.mine.name+RK.mine.pts,c=rcGet(ck);if(c){RK.myRank=c.r;RK.myNote=c.n||'';return rkRender()}
     const fk=key==='legend'?'score':key,v=RK.mine[fk]||0;
-    f.getCountFromServer(f.query(col,f.where(fk,'>',v))).then(s=>{RK.myRank=s.data().count+1;RK.myNote=key==='legend'?'레거시 점수 기준':'';rcSet(ck,{r:RK.myRank,n:RK.myNote});rkRender()}).catch(()=>{})};
-  const total=()=>{const c=rcGet('rktotal');if(c){RK.total=c.n;return}
-    f.getCountFromServer(col).then(s=>{RK.total=s.data().count;rcSet('rktotal',{n:RK.total});rkRender()}).catch(()=>{})};
+    f.getCountFromServer(f.query(col,f.where(fk,'>',v))).then(s=>{RK.myRank=s.data().count+1;RK.myNote=key==='legend'?'레거시 점수 기준':'';rcSet(ck,{r:RK.myRank,n:RK.myNote});rkRender()}).catch(()=>{RK.myOut=1;rkRender()})};
+  const total=()=>{const c=rcGet('rktotal');if(c){RK.total=c.n;RK.totalMin=0;return}if(RK.exact!=null){RK.total=RK.exact;RK.totalMin=0;rcSet('rktotal',{n:RK.total});return}
+    RK.totalMin=100;f.getCountFromServer(col).then(s=>{RK.total=s.data().count;RK.totalMin=0;rcSet('rktotal',{n:RK.total});rkRender()}).catch(err=>{console.warn('count',err)})};
   const fin=rows=>{RK.rows=rkMergeMine(rows,local).sort(sortF).slice(0,100);RK.st='ok';rkRender();total();myRank()};
   const c=rcGet('rk_'+key);if(c){fin(c.rows);return}
   RK.st='loading';rkRender();
   const to=setTimeout(()=>{if(RK.st==='loading'){RK.st='slow';rkRender()}},10000);
   const fail=()=>{clearTimeout(to);RK.st='err';RK.rows=local.map(e=>({...e,me:true}));rkRender()};
-  const done=rows=>{clearTimeout(to);rcSet('rk_'+key,{rows});if(RK.sort===key)fin(rows)};
+  const done=(rows,n)=>{clearTimeout(to);if(n!=null&&n<100)RK.exact=n;rcSet('rk_'+key,{rows});if(RK.sort===key)fin(rows)};
   if(key==='legend'){
     /* NBA MVP 받은 기록 + 레거시 점수 상위를 합쳐서 정렬한 뒤 100명만 */
     Promise.allSettled([f.getDocs(f.query(col,f.orderBy('a.nbamvp','desc'),f.limit(40))),f.getDocs(f.query(col,f.orderBy('score','desc'),f.limit(100)))]).then(([a,b])=>{
       if(a.status!=='fulfilled'&&b.status!=='fulfilled')return fail();const m=new Map();
-      [a,b].forEach(r=>{if(r.status==='fulfilled')r.value.docs.forEach(d=>m.set(d.id,rkMap(d)))});done([...m.values()].sort(rkLeg).slice(0,100))});return}
-  f.getDocs(f.query(col,f.orderBy(key,'desc'),f.limit(100))).then(sn=>done(sn.docs.map(rkMap))).catch(fail);
+      [a,b].forEach(r=>{if(r.status==='fulfilled')r.value.docs.forEach(d=>m.set(d.id,rkMap(d)))});done([...m.values()].sort(rkLeg).slice(0,100),b.status==='fulfilled'?b.value.size:null)});return}
+  f.getDocs(f.query(col,f.orderBy(key,'desc'),f.limit(100))).then(sn=>done(sn.docs.map(rkMap),key==='score'||key==='pts'?sn.size:null)).catch(fail);
 }
 function rkOpen(){
   let v=document.getElementById('rankv');
@@ -4337,12 +4337,12 @@ function rkRender(){
   const v=document.getElementById('rankv');if(!v||!v.classList.contains('on'))return;
   const d=RK_DEF[RK.role],all=RK.rows.filter(d.has).slice(0,100),pg=0,rows=all;
   const note=RK.st==='loading'?'순위를 불러오는 중이에요…':RK.st==='slow'?'서버 응답이 늦어요. 잠시 뒤 다시 열어 주세요.':RK.st==='local'||RK.st==='err'?'지금은 이 기기에 남은 기록만 보여요.':'';
-  const myLine=RK.mine?`<div class="rkme"><span>내 최고 ${d.n} 기록</span><b>${esc(RK.mine.name)} · ${rkVal(RK.mine,RK.sort)}</b><em>${RK.myRank?`${RK.myNote?RK.myNote+' ':''}전체 ${RK.myRank.toLocaleString()}위`:''}</em></div>`:'';
+  const myLine=RK.mine?`<div class="rkme"><span>내 최고 ${d.n} 기록</span><b>${esc(RK.mine.name)} · ${rkVal(RK.mine,RK.sort)}</b><em>${RK.myRank?`${RK.myNote?RK.myNote+' ':''}전체 ${RK.myRank.toLocaleString()}위`:RK.myOut?'100위 밖':''}</em></div>`:'';
   v.innerHTML=`<div class="rkin"><div class="rkh"><button class="ib" id="rkback">${ICON.back}</button><b>랭킹</b><span style="width:40px"></span></div>
    ${Object.keys(RK_DEF).length>1?`<div class="seg" id="rkrole">${Object.entries(RK_DEF).map(([k,x])=>`<button class="${k===RK.role?'on':''}" data-k="${k}">${x.n}</button>`).join('')}</div>`:''}
    <div class="rksort" id="rksort">${d.sorts.map(([k,t])=>`<button class="${k===RK.sort?'on':''}" data-k="${k}">${t}</button>`).join('')}</div>
    ${note?`<p class="sub rknote">${note}</p>`:''}
-   <div class="rkl">${rows.length?podiumHTML(rows)+rows.map((e,i)=>rows.length>=3&&i<3?'':rkRow(e,pg*50+i)).join('')+`<p class="sub rknote rkfoot">상위 ${rows.length}명까지 보여요${RK.total?` · 지금까지 쌓인 기록 총 ${RK.total.toLocaleString()}명`:''}</p>`:(RK.st==='loading'?'':`<p class="sub rknote">아직 ${d.n} 기록이 없어요.${RK.role!=='p'?` 은퇴 후 ${d.n}로 활동하면 여기에 올라와요.`:''}</p>`)}</div></div>${myLine}`;
+   <div class="rkl">${rows.length?podiumHTML(rows)+rows.map((e,i)=>rows.length>=3&&i<3?'':rkRow(e,pg*50+i)).join('')+`<p class="sub rknote rkfoot">상위 ${rows.length}명까지 보여요${RK.total?` · 지금까지 쌓인 기록 총 ${RK.total.toLocaleString()}명`:RK.totalMin?` · 지금까지 쌓인 기록 ${RK.totalMin}명 이상`:''}</p>`:(RK.st==='loading'?'':`<p class="sub rknote">아직 ${d.n} 기록이 없어요.${RK.role!=='p'?` 은퇴 후 ${d.n}로 활동하면 여기에 올라와요.`:''}</p>`)}</div></div>${myLine}`;
   $('#rkback').onclick=rkClose;
   v.querySelectorAll('#rkrole button').forEach(b=>b.onclick=()=>{if(RK.role===b.dataset.k)return;RK.role=b.dataset.k;RK.sort=RK_DEF[RK.role].sorts[0][0];rkSub()});
   v.querySelectorAll('#rksort button').forEach(b=>b.onclick=()=>{if(RK.sort===b.dataset.k)return;RK.sort=b.dataset.k;rkSub()});
