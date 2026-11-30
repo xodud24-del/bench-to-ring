@@ -1141,7 +1141,7 @@ function progress(){
     if(k==='iq')g+=age<34?rf(.5,1.8):0;
     if(p.bloomT>0)g+=room(k)*rf(.05,.1);if(p.bustT>0&&g>0)g*=.35;
     if(g>0)g*=hiDamp(x[k],p);/* 90 이상은 갈수록 오르기 어려움 (오버롤 99는 극소수만) */
-    const AL=p.ageless?7:0,DECL=Math.min(p.decl+AL,(p.iron?35:34)+AL)-1+ageDelay(p),DR=p.drate*1.6*ageMul(p)*(p.ageless?.8:1);
+    const AL=p.ageless?5:0,DECL=Math.min(p.decl+AL,(p.iron?35:34)+AL)-1+ageDelay(p),DR=p.drate*1.6*ageMul(p);
     if(age>=DECL){
       const d=(age-DECL+1)*DR*.8;
       if(['spd','jmp','sta'].includes(k))g-=rf(1.4,3.2)*DR+d*.5;
@@ -1149,7 +1149,7 @@ function progress(){
       else if(k!=='iq'&&age>=DECL+1)g-=rf(.5,1.8)*DR+d*.15;
     }
     /* 35세부터는 관리·아이템과 상관없이 몸이 버티지 못함 */
-    if(age>=35+AL){const e=age-34-AL;if(["spd","jmp","sta","str"].includes(k))g-=Math.pow(e,1.6)*rf(.5,.8);else g-=e*rf(.4,.7)*(k==='iq'?.4:1)}
+    const AH=p.ageless?3:0;if(age>=35+AH){const e=age-34-AH;if(["spd","jmp","sta","str"].includes(k))g-=Math.pow(e,1.6)*rf(.5,.8);else g-=e*rf(.4,.7)*(k==='iq'?.4:1)}
     x[k]=Math.round(clamp(x[k]+g,15,Math.max(x[k],attrCap(p,k))));
   }
   if(p.buff)delete p.buff.train;
@@ -4496,7 +4496,7 @@ function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML='
 
 /* ---------- 업데이트 내역 ---------- */
 const CHANGES=[
- ['2.0','11월 30일',['아주 드물게(약 0.6%) 나이를 잊은 몸: 노화가 7년쯤 늦게 와서 40대 후반까지, 35시즌 가까이 뛸 수 있어요','명예의 전당 목록·베스트 5 카드를 눌러도 선수 기록을 볼 수 있어요','은퇴 화면에 내 순위: 역대·오늘, 전체·포지션별로 알려줘요','득점이 너무 적으면 정규리그 MVP를 받을 수 없어요 (빅맨은 리바운드·블록으로 일부 보완)','덩크 콘테스트: 1라운드만 건너뛰기 / 전체 건너뛰기, 상대 점수는 실제 한 덩크 난이도대로','랭킹 1·2·3위가 무대 조명 아래 금·은·동 시상대에 서요. 정장 차림으로 트로피를 들고 있어요','명예의 전당 베스트 5를 시상식 카드처럼: 역대는 금빛, 오늘은 은빛','랭킹·기록에 나오는 선수 얼굴이 가장 오래 뛴 팀 유니폼을 입어요','랭킹은 상위 100명까지 보여주고, 100위 밖이어도 내 순위와 지금까지 쌓인 전체 기록 수를 따로 알려줘요','은퇴한 뒤에도 시즌별 기록과 트로피·연도별 수상을 볼 수 있어요. 처음 화면의 "지난 선수들"에서 예전에 키운 선수 기록도 다시 볼 수 있어요','트로피 진열장이 진짜 진열장처럼 바뀌고, 시즌별 기록에 팀 로고가 나와요','랭킹이 더 빨리 뜨고, 서버가 막혀서 랭킹이 안 뜨던 문제를 줄였어요','저장에 실패한 기록은 다음에 게임을 열 때 다시 올라가요']],
+ ['2.0','11월 30일',['아주 드물게(약 0.6%) 나이를 잊은 몸: 노화가 몇 년 늦게 와서 40대 후반까지, 35시즌 가까이 뛸 수 있어요','명예의 전당 목록·베스트 5 카드를 눌러도 선수 기록을 볼 수 있어요','은퇴 화면에 내 순위: 역대·오늘, 전체·포지션별로 알려줘요','득점이 너무 적으면 정규리그 MVP를 받을 수 없어요 (빅맨은 리바운드·블록으로 일부 보완)','덩크 콘테스트: 1라운드만 건너뛰기 / 전체 건너뛰기, 상대 점수는 실제 한 덩크 난이도대로','랭킹 1·2·3위가 무대 조명 아래 금·은·동 시상대에 서요. 정장 차림으로 트로피를 들고 있어요','명예의 전당 베스트 5를 시상식 카드처럼: 역대는 금빛, 오늘은 은빛','랭킹·기록에 나오는 선수 얼굴이 가장 오래 뛴 팀 유니폼을 입어요','랭킹은 상위 100명까지 보여주고, 100위 밖이어도 내 순위와 지금까지 쌓인 전체 기록 수를 따로 알려줘요','은퇴한 뒤에도 시즌별 기록과 트로피·연도별 수상을 볼 수 있어요. 처음 화면의 "지난 선수들"에서 예전에 키운 선수 기록도 다시 볼 수 있어요','트로피 진열장이 진짜 진열장처럼 바뀌고, 시즌별 기록에 팀 로고가 나와요','랭킹이 더 빨리 뜨고, 서버가 막혀서 랭킹이 안 뜨던 문제를 줄였어요','저장에 실패한 기록은 다음에 게임을 열 때 다시 올라가요']],
  ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크 콘테스트가 4명 1라운드·결승으로 길어졌어요. 덩크 6종을 중계 화면에서 매번 직접 골라요','리버스 덩크는 림을 등지고 꽂아요. 360 토마호크는 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','라이벌전 판정에 MVP·올-NBA 선정과 리바운드·어시스트도 반영','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
  ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
  ['1.7','11월 22일',['난이도 완화: 80까지는 잘 크고, 90 초중반부터 어려워져요','숨은 세대급 재능(약 3%)은 OVR 99까지 갈 수 있어요','드래프트 지명이 쉬워졌어요','훈련비가 시즌마다 조금씩 올라요','평판은 높을수록 덜 오르고, 활약이 없으면 식어요. 연봉·출전 시간에 더 크게 반영돼요','노화가 2살쯤 늦게 시작돼요','중계 건너뛰기 누르면 승부처 선택도 자동으로 넘어가요','중계·SNS 영어 문구를 한글로']],
@@ -5549,19 +5549,20 @@ function endRkHTML(e){const r=e.rk,pn=POSN[e.pos]||e.pos;
   const cell=(t,v,sub)=>`<div class="erk"><span>${t}</span><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div>`;
   if(!r)return `<div class="ch"><h2>내 순위</h2><span class="sub">레거시 점수 기준</span></div><p class="sub">${GH.db||FIREBASE_CONFIG?'순위를 불러오는 중이에요…':'온라인 기록에 연결되지 않아 순위를 볼 수 없어요.'}</p>`;
   if(r.err)return `<div class="ch"><h2>내 순위</h2><span class="sub">레거시 점수 기준</span></div><p class="sub">지금은 순위를 불러오지 못했어요. 잠시 뒤 다시 들어오면 보여요.</p>`;
-  const R1=v=>v>r.cap?`${r.cap}위 밖`:`${v.toLocaleString()}위`;
+  const R1=v=>`${v.toLocaleString()}위`;
   return `<div class="ch"><h2>내 순위</h2><span class="sub">레거시 점수 기준</span></div><div class="erkg">
-   ${cell('역대 전체',R1(r.all))}${cell(`역대 ${pn}`,r.allPos==null?'집계 밖':R1(r.allPos))}
+   ${cell('역대 전체',R1(r.all))}${cell(`역대 ${pn}`,r.allPos==null?'—':R1(r.allPos))}
    ${cell('오늘 전체',`${r.day}위`,`오늘 은퇴 ${r.dayN}명 중`)}${cell(`오늘 ${pn}`,`${r.dayPos}위`,`오늘 ${pn} ${r.dayPosN}명 중`)}</div>`}
-async function endRkLoad(){const e=G&&G.final;if(!e||e.rk&&!e.rk.err||!GH.db||endRkLoad.busy)return;endRkLoad.busy=1;
-  try{const f=GH_FS,col=f.collection(GH.db,'hof'),cap=300,my=Math.min(99999,+e.score||0);
+async function endRkLoad(){const e=G&&G.final;if(!e||e.rk&&e.rk.v===2||!GH.db||endRkLoad.busy)return;endRkLoad.busy=1;
+  try{const f=GH_FS,col=f.collection(GH.db,'hof'),CAP=3000,my=Math.min(99999,+e.score||0);
     const mine=v=>v.dev===GH_DEV&&v.name===e.name&&+v.score===my;
-    const [hi,dy]=await Promise.all([f.getDocs(f.query(col,f.where('score','>',my),f.orderBy('score','desc'),f.limit(cap))),f.getDocs(f.query(col,f.where('when','==',String(e.when||'')),f.limit(500)))]);
+    const [hi,dy]=await Promise.all([f.getDocs(f.query(col,f.where('score','>',my),f.orderBy('score','desc'),f.limit(CAP))),f.getDocs(f.query(col,f.where('when','==',String(e.when||'')),f.limit(1000)))]);
     const H=hi.docs.map(d=>d.data()||{}),Dy=dy.docs.map(d=>d.data()||{}).filter(v=>!mine(v));
-    const full=hi.size<cap;
-    e.rk={cap,all:full?H.length+1:cap+1,allPos:full?H.filter(v=>v.pos===e.pos).length+1:null,
-      day:Dy.filter(v=>(+v.score||0)>my).length+1,dayN:Dy.length+1,dayPos:Dy.filter(v=>v.pos===e.pos&&(+v.score||0)>my).length+1,dayPosN:Dy.filter(v=>v.pos===e.pos).length+1};
-    save()}
+    let all=H.length+1,allPos=H.filter(v=>v.pos===e.pos).length+1;
+    /* 3,000명보다 아래면 개수 세기로 정확한 순위 */
+    if(hi.size>=CAP){try{all=(await f.getCountFromServer(f.query(col,f.where('score','>',my)))).data().count+1}catch(err){}
+      try{allPos=(await f.getCountFromServer(f.query(col,f.where('pos','==',e.pos),f.where('score','>',my)))).data().count+1}catch(err){allPos=null}}
+    e.rk={v:2,all,allPos,day:Dy.filter(v=>(+v.score||0)>my).length+1,dayN:Dy.length+1,dayPos:Dy.filter(v=>v.pos===e.pos&&(+v.score||0)>my).length+1,dayPosN:Dy.filter(v=>v.pos===e.pos).length+1};save()}
   catch(err){console.warn('end rank',err);e.rk={err:1}}
   endRkLoad.busy=0;const el=document.getElementById('endrk');if(el)el.innerHTML=endRkHTML(e)}
 function renderEnd(){
