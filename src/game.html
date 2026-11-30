@@ -1334,8 +1334,9 @@ function contestGo(kind,o){
   let cfg,pre=null;
   if(kind==='dunk'){const nm=shuffle(['자이언 고든','잭 존스','드숀 밀러','맥 맥클렁','오비 브라운','아론 윌리엄스','제일런 그린']).slice(0,3);
     /* 상대 점수는 실제로 한 덩크의 점수 범위 안에서: 어려운 덩크일수록 높게 */
-    const oDk=()=>{const w=DUNKS.map(d=>1+d.d),t=w.reduce((a,b)=>a+b,0);let r=R()*t;for(let i=0;i<DUNKS.length;i++){r-=w[i];if(r<=0)return DUNKS[i]}return DUNKS[0]};
-    const oSc=d=>clamp(R()<.82?ri(d.lo,d.hi):ri(d.lo-4,d.lo-1),30,50);
+    const OW={ham:3,rev:3,toma:2.5,wind:2,m360:.8,ft:.35},oDk=()=>{const w=DUNKS.map(d=>OW[d.k]||1),t=w.reduce((a,b)=>a+b,0);let r=R()*t;for(let i=0;i<DUNKS.length;i++){r-=w[i];if(r<=0)return DUNKS[i]}return DUNKS[0]};
+    /* 어려운 덩크는 실패도 잦아요 (자유투 라인 덩크 성공 약 60%) */
+    const oSc=d=>{const ok=.92-d.d*.16;return clamp(R()<ok?(R()<.8?ri(d.lo,d.hi):ri(d.lo-4,d.lo-1)):ri(31,37),30,50)};
     const opps=nm.map(n=>{const a=oDk(),b=oDk(),sa=oSc(a),sb=oSc(b),best=sa>=sb?[a,sa]:[b,sb],f1=oDk(),f2=oDk();return{name:n,r1best:best[1],r1d:[best[0].n,best[0].mv],r1:sa+sb,fd:[[f1.n,f1.mv],[f2.n,f2.mv]],fs:[oSc(f1),oSc(f2)]}});
     c.opp=opps.slice().sort((a,b)=>b.r1-a.r1)[0].name;cfg={kind,T:1050,opps}}
   else{pre={r1:t3round(),cut:ri(19,23),os:ri(21,28),opp:pick(['스테판','데빈','데이미언','클레이','타이리스','버디'])+' '+pick(['힐드','부커','릴라드','톰프슨','할리버튼','커리'])};
@@ -1906,7 +1907,7 @@ function liveGame(cfg){
   return new Promise(done=>{
     const ov=$('#hl'),poss=cfg.contest?[]:buildScript(cfg),me=cfg.me,mi=me?POS.indexOf(me.pos):-1;
     const showBox=!!me&&!cfg.contest;
-    ov.innerHTML=`<div class="hin lvw"><div class="hkr"><p class="hk">${esc(cfg.eye||'생중계')}</p><div style="display:flex;gap:6px"><button class="hskip" id="lvsp">속도 1x</button><button class="hskip" id="hskip">건너뛰기</button></div></div>
+    ov.innerHTML=`<div class="hin lvw"><div class="hkr"><p class="hk">${esc(cfg.eye||'생중계')}</p><div style="display:flex;gap:6px"><button class="hskip" id="lvsp">속도 1x</button>${cfg.contest&&cfg.contest.kind==='dunk'?'<button class="hskip" id="hskip1">1라운드 건너뛰기</button>':''}<button class="hskip" id="hskip">${cfg.contest?'전체 건너뛰기':'건너뛰기'}</button></div></div>
      <h2 class="ht">${esc(cfg.title)}</h2>${cfg.top||''}
      <div class="sb"><div><span>${esc(cfg.home.abbr)}</span><b id="sa">0</b></div><div class="qt" id="sq">1Q 12:00</div><div><span>${esc(cfg.away.abbr)}</span><b id="so">0</b></div></div>
      <div class="lvc"><canvas id="lvcv"></canvas></div>
@@ -1929,10 +1930,11 @@ function liveGame(cfg){
     if(!window.NO3D&&window.WebGLRenderingContext&&location.protocol.startsWith('http')){wrap.style.height=H+'px';const ld=document.createElement('div');ld.className='d3l';ld.textContent='3D 중계 불러오는 중…';wrap.appendChild(ld);
       import('./3d/bc3d.js').then(m=>{const AJ=m.awayJersey(cfg.away.cols),HT=m.homeTrim(cfg.home.cols);const lg=document.createElement('div');lg.className='d3t';lg.innerHTML=`<span><i style="background:#f4f4f4;border-color:${HT}"></i>${esc(cfg.home.abbr)}${me?' (내 팀)':''}</span><span><i style="background:${AJ[0]};border-color:${AJ[1]}"></i>${esc(cfg.away.abbr)}</span>`;wrap.appendChild(lg)}).catch(()=>{});
       import('./3d/bc3d.js').then(m=>m.create(wrap,{model:'./3d/anim.json',P,ball,homeCols:cfg.home.cols,awayCols:cfg.away.cols,homeLogo:cfg.home.logo,homeAbbr:cfg.home.abbr,awayAbbr:cfg.away.abbr,offTeam:()=>curOff,dir:()=>curDir,shot:shotNow,hype:()=>hype})).then(r=>{ld.remove();if(closed){r.dispose();return}R3=r;wrap.classList.add('d3');wrap.insertBefore(r.el||wrap.lastChild,cv)}).catch(err=>{ld.remove();console.warn('3D off',err)})}
-    let speed=2,closed=false,skip=false,frame=0,pops=[];
+    let speed=2,closed=false,skip=false,skipR1=false,frame=0,pops=[];
     const sc=[0,0],bx=[0,0,0,0,0],per={};
     const close=()=>{if(closed)return;closed=true;if(R3){R3.dispose();R3=null}ov.classList.remove('on');ov.innerHTML='';done()};
-    $('#hskip').onclick=e=>{e.stopPropagation();skip=true;if(cfg.contest)return;finishAll()};
+    $('#hskip').onclick=e=>{e.stopPropagation();skip=true;skipR1=false;{const b1=$('#hskip1');if(b1)b1.remove()}if(cfg.contest)return;finishAll()};
+    {const b1=$('#hskip1');if(b1)b1.onclick=e=>{e.stopPropagation();skip=true;skipR1=true;b1.disabled=true;b1.textContent='1라운드 넘기는 중…'}}
     {const SP=[[.41,'0.5x'],[.82,'1x'],[1.64,'2x'],[2.46,'3x']];let si=1;try{const v=localStorage.getItem('b2r_sp4');si=v==null?1:+v}catch(_){}speed=SP[si][0];$('#lvsp').textContent='속도 '+SP[si][1];$('#lvsp').onclick=e=>{e.stopPropagation();si=(si+1)%SP.length;speed=SP[si][0];$('#lvsp').textContent='속도 '+SP[si][1];try{localStorage.setItem('b2r_sp4',si)}catch(_){}}}
     const feed=(q,t,cls)=>{const d=document.createElement('div');d.className='hpl'+(cls?' '+cls:'');d.innerHTML=`<i>${typeof q==='string'?q:'Q'+q}</i><span>${t}</span>`;const box=$('#hp');if(box){box.prepend(d);while(box.children.length>40)box.lastChild.remove()}};
     const upd=e=>{if(closed)return;$('#sa').textContent=sc[0];$('#so').textContent=sc[1];if(e)$('#sq').textContent=`${e.q}Q ${Math.floor(e.clock/60)}:${String(Math.floor(e.clock%60)).padStart(2,'0')}`;
@@ -2160,10 +2162,11 @@ function liveGame(cfg){
           await tween(rt(600),()=>{});if(R3)R3.zoom(null);hype=.4};
         const park=async(o,i)=>{tg=new Map();tg.set(o,[60+i*4,44]);await move(rt(500),tg)};
         /* 덩크 고르기 (중계 화면 아래) */
-        const choose=(used,label)=>new Promise(res=>{if(skip||closed){res(pick(DUNKS));return}const box=document.createElement('div');box.className='lvcl clutch';
+        const autoD=used=>{const ev=d=>dunkOk(d)*((d.lo+d.hi)/2)+(1-dunkOk(d))*33-(used.includes(d.k)?3:0);return DUNKS.slice().sort((a,b)=>ev(b)-ev(a))[0]};
+        const choose=(used,label)=>new Promise(res=>{if(skip||closed){res(autoD(used));return}const box=document.createElement('div');box.className='lvcl clutch';
           box.innerHTML=`<p class="eye">${esc(label)}</p><b>어떤 덩크를 할까요?</b><span>어려울수록 점수는 높고 게이지 초록 칸은 좁아요. 같은 덩크를 또 하면 -3점.</span><div class="copts">${DUNKS.map((d,i)=>`<button class="copt" data-di="${i}"><i class="cpw">${d.lo}~${d.hi}점</i><span>${esc(d.n)}${used.includes(d.k)?' · 이미 함':''}<small style="display:block;opacity:.7;font-size:11px">${dunkW(d)>=.2?'타이밍 여유':dunkW(d)>=.12?'타이밍 보통':'타이밍 빡빡'}</small></span></button>`).join('')}</div>`;
           $('.lvc').after(box);box.querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{box.remove();res(DUNKS[+b.dataset.di])});
-          const sk=setInterval(()=>{if(skip||closed){clearInterval(sk);box.remove();res(pick(DUNKS))}},200);box.addEventListener('click',()=>clearInterval(sk),{once:true})});
+          const sk=setInterval(()=>{if(skip||closed){clearInterval(sk);box.remove();res(autoD(used))}},200);box.addEventListener('click',()=>clearInterval(sk),{once:true})});
         const myDunk=async(used,label)=>{const d=await choose(used,label);const auto=R()<dunkOk(d)?rf(0,1):rf(1.2,3);
           await countdown(`${d.n} · 바늘이 초록 칸에 오면 탭!`);const q=await gauge(dunkW(d),C.T,`${d.n} · 초록 칸에서 탭하면 점프`,auto,150);
           const make=q<=1||q<=1.8&&R()<.5;let sc=!make?ri(30,36):q<=.35?d.hi:q<=1?Math.round(d.hi-(d.hi-d.lo)*(q-.35)/.65):d.lo-ri(1,3);const rep=used.includes(d.k);if(rep)sc-=3;used.push(d.k);
@@ -2177,6 +2180,7 @@ function liveGame(cfg){
         const used=[];setSB(0,0,'1라운드');feed('1라운드','덩크 콘테스트 1라운드 시작! 두 번의 덩크 합계 상위 2명이 결승에 가요','dim');
         for(const o of OPS){if(closed)return;await oppDunk(o,o.r1d,o.r1best,'1라운드');setSB(0,o.r1,'1라운드');feed('1라운드',`${esc(o.name)} 1라운드 합계 <b>${o.r1}점</b>`,'opp');await park(o.p,OPS.indexOf(o))}
         let my1=0;for(let t=0;t<2;t++){if(closed)return;const r=await myDunk(used,`1라운드 ${t+1}/2`);my1+=r.sc;setSB(my1,Math.max(...OPS.map(o=>o.r1)),'1라운드');tg=new Map();tg.set(ME,[60,30]);await move(rt(500),tg)}
+        if(skipR1){skip=false;skipR1=false;const b1=$('#hskip1');if(b1)b1.remove()}
         const rank=[...OPS.map(o=>({n:o.name,v:o.r1,o})),{n:me.name,v:my1,me:1}].sort((a,b)=>b.v-a.v||(a.me?-1:1));const myRank=rank.findIndex(r=>r.me)+1;
         feed('1라운드',`1라운드 결과: ${rank.map((r,i)=>`${i+1}위 ${esc(r.n)} ${r.v}점`).join(' · ')}`,'dim');
         if(myRank>2){pops.push({s:`1라운드 ${myRank}위 · 탈락`,x:h[0],y:h[1],t:90,c:'#ff8a8a'});C.out={elim:1,r1:my1,rank:myRank,top:rank[0]};await tween(rt(1400),()=>{});}
