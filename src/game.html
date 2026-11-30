@@ -955,7 +955,7 @@ function simSeason(){
     const inj0=(p.buff&&p.buff.rehab?.5:1)*luxMul(p,'inj'),injL=luxMul(p,'injLen');const acl=(.026+Math.max(0,p.age-27)*.006)*inj0;
     if(R()<acl){miss=Math.round(gTot*rf(.7,1));inj='전방십자인대 파열, 시즌 아웃';p.x.spd-=ri(3,6);p.x.jmp-=ri(3,6);p.acl=(p.acl||0)+1}
     else if(R()<(.38+Math.max(0,p.age-28)*.03)*inj0){miss=Math.max(1,Math.round(gTot*rf(.04,.22)*(1+Math.max(0,p.age-28)*.07)*injL));inj=pick(['발목 염좌','햄스트링 부상','손가락 골절','허리 통증','무릎 건염','종아리 근육 부상'])+` (${miss}경기 결장)`}
-    if(!miss&&LG.pro&&p.age>=31&&R()<Math.min(.9,(p.age-30)*.12)){miss=Math.max(1,Math.round(gTot*rf(.05,.12)*(1+(p.age-31)*.12)));inj=`체력 관리 휴식 (${miss}경기 결장)`}
+    if(!miss&&LG.pro&&p.age-(p.ageless?7:0)>=31&&R()<Math.min(.9,(p.age-(p.ageless?7:0)-30)*.12)){miss=Math.max(1,Math.round(gTot*rf(.05,.12)*(1+(p.age-31)*.12)));inj=`체력 관리 휴식 (${miss}경기 결장)`}
   }
   if(p.buff)delete p.buff.rehab;
   const injStart=miss?ri(0,gTot-miss):-1;
@@ -1118,6 +1118,8 @@ const hiDamp=(v,p)=>p&&p.legend?1:v>=83?Math.min(1,Math.max(.08,Math.pow((99.5-v
 function progress(){
   if(G.p.legend==null)G.p.legend=R()<.03;/* 숨은 세대급 재능 (약 3%) */
   if(G.p.legend)G.p.pot=Math.max(G.p.pot,97);
+  if(G.p.ageless==null)G.p.ageless=R()<.006;/* 아주 드문 '나이를 잊은 몸' (약 0.6%): 노화가 7년쯤 늦고 오래 뜀 */
+  if(G.p.ageless&&G.p.age===34&&!G.p.agelessShown){G.p.agelessShown=1;try{toast('🧬 나이를 잊은 몸! 30대 중반인데도 몸이 그대로예요')}catch(e){}}
   if(!G.p.agev){G.p.agev=1;if(G.p.decl)G.p.decl+=2;if(G.p.drate)G.p.drate=Math.max(.5,G.p.drate*.85)}/* 예전 세이브도 노화 늦춤 */
   const gap=gearStrip(G.p);
   const p=G.p,x=p.x,last=p.log[p.log.length-1]||{min:0},mb=last.min/36*2,age=p.age;
@@ -1139,7 +1141,7 @@ function progress(){
     if(k==='iq')g+=age<34?rf(.5,1.8):0;
     if(p.bloomT>0)g+=room(k)*rf(.05,.1);if(p.bustT>0&&g>0)g*=.35;
     if(g>0)g*=hiDamp(x[k],p);/* 90 이상은 갈수록 오르기 어려움 (오버롤 99는 극소수만) */
-    const DECL=Math.min(p.decl,p.iron?35:34)-1+ageDelay(p),DR=p.drate*1.6*ageMul(p);
+    const AL=p.ageless?7:0,DECL=Math.min(p.decl+AL,(p.iron?35:34)+AL)-1+ageDelay(p),DR=p.drate*1.6*ageMul(p)*(p.ageless?.8:1);
     if(age>=DECL){
       const d=(age-DECL+1)*DR*.8;
       if(['spd','jmp','sta'].includes(k))g-=rf(1.4,3.2)*DR+d*.5;
@@ -1147,7 +1149,7 @@ function progress(){
       else if(k!=='iq'&&age>=DECL+1)g-=rf(.5,1.8)*DR+d*.15;
     }
     /* 35세부터는 관리·아이템과 상관없이 몸이 버티지 못함 */
-    if(age>=35){const e=age-34;if(["spd","jmp","sta","str"].includes(k))g-=Math.pow(e,1.6)*rf(.5,.8);else g-=e*rf(.4,.7)*(k==='iq'?.4:1)}
+    if(age>=35+AL){const e=age-34-AL;if(["spd","jmp","sta","str"].includes(k))g-=Math.pow(e,1.6)*rf(.5,.8);else g-=e*rf(.4,.7)*(k==='iq'?.4:1)}
     x[k]=Math.round(clamp(x[k]+g,15,Math.max(x[k],attrCap(p,k))));
   }
   if(p.buff)delete p.buff.train;
@@ -1259,8 +1261,8 @@ function afterSeason(res){
       q.push({type:'info',eye:'입대',t:'국군체육부대(상무)에\n입대해요',x:'만 28세, 더는 입대를 미룰 수 없어요. 상무에서 한 시즌을 보내고 전역 후 원소속팀 후반기에 합류합니다.',feed:makeFeed(['military','military','military'],{n:p.name,t:p.team},'')});
       p.mil={now:true,lg:p.lg,team:p.team,yrs:p.yrs};p.lg='MIL';p.team='국군체육부대 상무';
     }else if(p.yrs<=0)q.push(...freeAgency());
-    if(p.age>=41&&o<L[p.lg].str-6&&!(L[p.lg].pro&&p.yrs>0)){q.length=0;q.push({type:'result',res});q.push({type:'info',eye:'은퇴',t:'유니폼을\n벗을 때가 됐어요',x:`만 ${p.age}세, 실력이 떨어져 더 이상 계약해 주는 팀이 없어요.`});q.push(retireChoice())}
-    else if(p.age>=38||(p.age>=34&&o<L[p.lg].str-8)){
+    if(p.age>=41+(p.ageless?7:0)&&o<L[p.lg].str-6&&!(L[p.lg].pro&&p.yrs>0)){q.length=0;q.push({type:'result',res});q.push({type:'info',eye:'은퇴',t:'유니폼을\n벗을 때가 됐어요',x:`만 ${p.age}세, 실력이 떨어져 더 이상 계약해 주는 팀이 없어요.`});q.push(retireChoice())}
+    else if(p.age>=38+(p.ageless?7:0)||(p.age>=34+(p.ageless?7:0)&&o<L[p.lg].str-8)){
       q.push({type:'choice',eye:'은퇴 고민',t:'몸이 예전 같지\n않아요',x:`만 ${p.age}세. 결정은 지금 하지 않아도 돼요.`,opts:[{act:'stay',label:'한 시즌 더 뛴다',sub:'은퇴는 홈 화면에서 언제든 할 수 있어요'},{act:'retire',label:'은퇴한다',sub:'선수 생활을 마무리해요'}]});
     }
   }
@@ -4494,7 +4496,7 @@ function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML='
 
 /* ---------- 업데이트 내역 ---------- */
 const CHANGES=[
- ['2.0','11월 30일',['은퇴 화면에 내 순위: 역대·오늘, 전체·포지션별로 알려줘요','득점이 너무 적으면 정규리그 MVP를 받을 수 없어요 (빅맨은 리바운드·블록으로 일부 보완)','덩크 콘테스트: 1라운드만 건너뛰기 / 전체 건너뛰기, 상대 점수는 실제 한 덩크 난이도대로','랭킹 1·2·3위가 무대 조명 아래 금·은·동 시상대에 서요. 정장 차림으로 트로피를 들고 있어요','명예의 전당 베스트 5를 시상식 카드처럼: 역대는 금빛, 오늘은 은빛','랭킹·기록에 나오는 선수 얼굴이 가장 오래 뛴 팀 유니폼을 입어요','랭킹은 상위 100명까지 보여주고, 100위 밖이어도 내 순위와 지금까지 쌓인 전체 기록 수를 따로 알려줘요','은퇴한 뒤에도 시즌별 기록과 트로피·연도별 수상을 볼 수 있어요. 처음 화면의 "지난 선수들"에서 예전에 키운 선수 기록도 다시 볼 수 있어요','트로피 진열장이 진짜 진열장처럼 바뀌고, 시즌별 기록에 팀 로고가 나와요','랭킹이 더 빨리 뜨고, 서버가 막혀서 랭킹이 안 뜨던 문제를 줄였어요','저장에 실패한 기록은 다음에 게임을 열 때 다시 올라가요']],
+ ['2.0','11월 30일',['아주 드물게(약 0.6%) 나이를 잊은 몸: 노화가 7년쯤 늦게 와서 40대 후반까지, 35시즌 가까이 뛸 수 있어요','명예의 전당 목록·베스트 5 카드를 눌러도 선수 기록을 볼 수 있어요','은퇴 화면에 내 순위: 역대·오늘, 전체·포지션별로 알려줘요','득점이 너무 적으면 정규리그 MVP를 받을 수 없어요 (빅맨은 리바운드·블록으로 일부 보완)','덩크 콘테스트: 1라운드만 건너뛰기 / 전체 건너뛰기, 상대 점수는 실제 한 덩크 난이도대로','랭킹 1·2·3위가 무대 조명 아래 금·은·동 시상대에 서요. 정장 차림으로 트로피를 들고 있어요','명예의 전당 베스트 5를 시상식 카드처럼: 역대는 금빛, 오늘은 은빛','랭킹·기록에 나오는 선수 얼굴이 가장 오래 뛴 팀 유니폼을 입어요','랭킹은 상위 100명까지 보여주고, 100위 밖이어도 내 순위와 지금까지 쌓인 전체 기록 수를 따로 알려줘요','은퇴한 뒤에도 시즌별 기록과 트로피·연도별 수상을 볼 수 있어요. 처음 화면의 "지난 선수들"에서 예전에 키운 선수 기록도 다시 볼 수 있어요','트로피 진열장이 진짜 진열장처럼 바뀌고, 시즌별 기록에 팀 로고가 나와요','랭킹이 더 빨리 뜨고, 서버가 막혀서 랭킹이 안 뜨던 문제를 줄였어요','저장에 실패한 기록은 다음에 게임을 열 때 다시 올라가요']],
  ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크 콘테스트가 4명 1라운드·결승으로 길어졌어요. 덩크 6종을 중계 화면에서 매번 직접 골라요','리버스 덩크는 림을 등지고 꽂아요. 360 토마호크는 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','라이벌전 판정에 MVP·올-NBA 선정과 리바운드·어시스트도 반영','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
  ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
  ['1.7','11월 22일',['난이도 완화: 80까지는 잘 크고, 90 초중반부터 어려워져요','숨은 세대급 재능(약 3%)은 OVR 99까지 갈 수 있어요','드래프트 지명이 쉬워졌어요','훈련비가 시즌마다 조금씩 올라요','평판은 높을수록 덜 오르고, 활약이 없으면 식어요. 연봉·출전 시간에 더 크게 반영돼요','노화가 2살쯤 늦게 시작돼요','중계 건너뛰기 누르면 승부처 선택도 자동으로 넘어가요','중계·SNS 영어 문구를 한글로']],
