@@ -81,6 +81,12 @@ P_.JAB={...P_.TRIP,Spine:[.42,0,0],RightUpLeg:[-1.1,0,.28],RightLeg:[1.0,0,0],Le
 P_.PUMP={...P_.JSET,...LEGS(-.45,.75,-.3,.1),_y:-.1};
 /* 림에 매달리기: 두 손을 위로 뻗어 림을 잡고 다리는 늘어뜨림 */
 P_.HANG={RightArm:[0,.95,-1.35],LeftArm:[0,-.95,1.35],RightForeArm:[0,0,-.05],LeftForeArm:[0,0,.05],Spine:[.08,0,0],Spine1:[0,0,0],RightUpLeg:[-.35,0,.06],LeftUpLeg:[-.2,0,-.06],RightLeg:[.75,0,0],LeftLeg:[.55,0,0],RightFoot:[.45,0,0],LeftFoot:[.45,0,0]};
+/* 공중에서 무릎을 끌어올린 자세 (다리 사이로 공 넘기기) */
+P_.TUCK={RightArm:[0,.25,.55],RightForeArm:[0,.55,0],LeftArm:[0,-.25,-.55],LeftForeArm:[0,-.55,0],Spine:[.3,0,0],Spine1:[.1,0,0],Neck:[-.15,0,0],RightUpLeg:[-1.45,0,.42],LeftUpLeg:[-1.45,0,-.42],RightLeg:[1.55,0,0],LeftLeg:[1.55,0,0],RightFoot:[.35,0,0],LeftFoot:[.35,0,0]};
+P_.TUCKR={...P_.TUCK,RightArm:[0,.1,.75],RightForeArm:[0,.25,0],LeftArm:[0,-.6,-.9]};
+P_.TUCKL={...P_.TUCK,LeftArm:[0,-.1,-.75],LeftForeArm:[0,-.25,0],RightArm:[0,.6,.9]};
+/* 스콜피언: 공을 머리 뒤로 젖히고 무릎을 뒤로 접어 발이 머리 쪽으로 */
+P_.SCORP={RightArm:[0,-.55,-1.6],RightForeArm:[0,0,-1.75],RightHand:[-.5,0,0],LeftArm:[0,.55,1.6],LeftForeArm:[0,0,1.75],LeftHand:[-.5,0,0],Spine:[-.6,0,0],Spine1:[-.3,0,0],Neck:[.25,0,0],RightUpLeg:[.45,0,.1],LeftUpLeg:[.45,0,-.1],RightLeg:[2.1,0,0],LeftLeg:[2.1,0,0],RightFoot:[.5,0,0],LeftFoot:[.5,0,0]};
 P_.STAND={RightArm:[0,0,1.25],LeftArm:[0,0,-1.25],RightForeArm:[0,.25,0],LeftForeArm:[0,-.25,0],Spine:[0,0,0],Spine1:[0,0,0],...LEGS(0,0,0,0)};
 const DB=(t,amp=1)=>.12+Math.abs(Math.cos(t*Math.PI*2.6))*.7*amp;/* dribble bounce height */
 /* key: [t, pose, ball[f,l,u] | 'dr'|'dl' (dribble), root[f,l,u], yawDeg] */
@@ -114,6 +120,13 @@ const MV={
  toma:{k:[[0.0,'GATH',[.3,0,1.0],[0,0,0],0],[0.18,'TOMA',[-.15,-.1,2.4],[.2,0,.4],0],[0.45,'TOMA',[-.2,-.1,3.1],[.55,0,1.12],0],[0.6,'DNK1',[.35,-.1,3.15],[.72,0,1.15],0],[0.667,'HANG',null,[.95,0,.55],0],[0.8,'HANG',null,[.95,0,.5],0],[1.0,'STAND',null,[.7,0,0],0]]},
  m360:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.18,'TOMA',[-.15,-.1,2.4],[.2,0,.4],0],[.33,'TOMA',[-.2,-.1,3.1],[.5,0,1.0],150],[.47,'TOMA',[-.2,-.1,3.1],[.62,0,1.14],300],[.6,'DNK1',[.35,-.1,3.15],[.72,0,1.15],360],[.667,'HANG',null,[.95,0,.55],360],[.8,'HANG',null,[.95,0,.5],360],[1,'STAND',null,[.7,0,0],360]]},
  ftd:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.16,'GATH',[.3,0,1.05],[.15,0,.05],0],[.32,'TOMA',[-.15,-.1,2.6],[.42,0,1.3],0],[.48,'TOMA',[-.2,-.1,3.2],[.6,0,1.6],0],[.62,'DNK1',[.35,-.1,3.15],[.72,0,1.15],0],[.68,'HANG',null,[.95,0,.55],0],[.8,'HANG',null,[.95,0,.5],0],[1,'STAND',null,[.7,0,0],0]]},
+ bleg:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.18,'GATH',[.3,0,1.05],[.15,0,.08],0],[.3,'TUCKR',[.4,-.32,1.75],[.35,0,.85],0],[.41,'TUCK',[.1,0,1.5],[.48,0,1.12],0],[.51,'TUCKL',[.38,.34,1.95],[.58,0,1.2],0],[.62,'DNK2',[.32,0,3.2],[.72,0,1.15],0],[.68,'HANG',null,[.95,0,.55],0],[.8,'HANG',null,[.95,0,.5],0],[1,'STAND',null,[.7,0,0],0]]},
+ uleg:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.16,'GATH',[.3,0,1.05],[.15,0,.05],0],[.28,'TUCKR',[.4,-.32,1.9],[.4,0,1.0],0],[.4,'TUCK',[.1,0,1.62],[.52,0,1.3],0],[.5,'TUCKL',[.38,.34,2.1],[.6,0,1.32],0],[.62,'DNK2',[.32,0,3.2],[.72,0,1.15],0],[.68,'HANG',null,[.95,0,.55],0],[.8,'HANG',null,[.95,0,.5],0],[1,'STAND',null,[.7,0,0],0]]},
+ carj:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.16,'GATH',[.3,0,1.05],[.15,0,.05],0],[.3,'TOMA',[-.15,-.1,2.7],[.42,0,1.25],0],[.46,'TOMA',[-.2,-.1,3.25],[.6,0,1.45],0],[.62,'DNK1',[.35,-.1,3.15],[.72,0,1.15],0],[.68,'HANG',null,[.95,0,.55],0],[.8,'HANG',null,[.95,0,.5],0],[1,'STAND',null,[.7,0,0],0]]},
+ hirim:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.18,'GATH',[.3,0,1.05],[.15,0,.1],0],[.42,'TOMA',[-.2,-.1,3.25],[.55,0,1.4],0],[.6,'DNK2',[.32,0,3.5],[.72,0,1.45],0],[.67,'HANG',null,[.95,0,.85],0],[.8,'HANG',null,[.95,0,.8],0],[1,'STAND',null,[.7,0,0],0]]},
+ rdc:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.18,'GATH',[.3,0,1.05],[.15,0,.08],0],[.3,'DNK2',[.3,0,2.7],[.4,0,.95],40],[.42,'CDOWN',[.4,0,1.55],[.55,0,1.15],110],[.52,'CDOWN',[.35,0,1.7],[.62,0,1.2],160],[.62,'DNK2',[.32,0,3.2],[.72,0,1.15],180],[.68,'HANG',null,[.95,0,.55],180],[.8,'HANG',null,[.95,0,.5],200],[1,'STAND',null,[.7,0,0],360]]},
+ w360:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.15,'GATH',[.3,0,1.05],[.12,0,.06],0],[.28,'WIND1',[.05,-.42,1.5],[.35,0,.75],120],[.42,'WIND2',[-.35,-.45,2.3],[.5,0,1.1],240],[.52,'TOMA',[-.15,-.3,3.2],[.62,0,1.18],320],[.62,'DNK1',[.35,-.1,3.15],[.72,0,1.15],360],[.68,'HANG',null,[.95,0,.55],360],[.8,'HANG',null,[.95,0,.5],360],[1,'STAND',null,[.7,0,0],360]]},
+ scorp:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.18,'GATH',[.3,0,1.05],[.15,0,.08],0],[.32,'TOMA',[-.15,-.1,2.6],[.4,0,.9],0],[.47,'SCORP',[-.38,0,2.35],[.55,0,1.15],0],[.62,'DNK2',[.32,0,3.2],[.72,0,1.15],0],[.68,'HANG',null,[.95,0,.55],0],[.8,'HANG',null,[.95,0,.5],0],[1,'STAND',null,[.7,0,0],0]]},
  rev:{k:[[0,'GATH',[.3,0,1.0],[0,0,0],0],[.18,'GATH',[.3,0,1.05],[.15,0,.08],0],[.4,'DNK2',[.32,0,2.9],[.55,0,1.05],110],[.6,'DNK2',[.32,0,3.2],[.7,0,1.15],180],[.663,'HANG',null,[.95,0,.55],180],[.8,'HANG',null,[.95,0,.5],200],[1,'STAND',null,[.7,0,0],360]]},
 };
 function sampleMove(name,k,t){const M=MV[name];if(!M)return null;const K=M.k;let i=0;while(i<K.length-2&&k>K[i+1][0])i++;
@@ -184,7 +197,8 @@ export async function create(el,cfg){
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(94*FT,50*FT),new THREE.MeshStandardMaterial({map:courtTex(cfg.homeCols,cfg.homeLogo),roughness:.38,metalness:.05}));floor.rotation.x=-Math.PI/2;sc.add(floor);
   const apron=new THREE.Mesh(new THREE.PlaneGeometry(140*FT,100*FT),new THREE.MeshStandardMaterial({color:'#1c1f27',roughness:.9}));apron.rotation.x=-Math.PI/2;apron.position.y=-.01;sc.add(apron);
   const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,...o});
-  for(const sd of [0,1]){const hx=sd?94-5.25:5.25,d=sd?1:-1;
+  const HG=[];let RH=0;
+  for(const sd of [0,1]){const hx=sd?94-5.25:5.25,d=sd?1:-1,c0=sc.children.length;
     const bb=new THREE.Mesh(new THREE.BoxGeometry(.05,1.07,1.83),M('#ffffff',{transparent:true,opacity:.55}));bb.position.copy(W3(hx+d*1.25,25,3.4));sc.add(bb);
     const fr=new THREE.Mesh(new THREE.BoxGeometry(.06,1.07,1.83),new THREE.MeshBasicMaterial({color:'#ffffff',wireframe:true}));fr.position.copy(bb.position);sc.add(fr);
     const rim=new THREE.Mesh(new THREE.TorusGeometry(.23,.02,8,28),M('#ff5a1f',{roughness:.4}));rim.rotation.x=Math.PI/2;rim.position.copy(W3(hx,25,3.05));sc.add(rim);
@@ -198,7 +212,23 @@ export async function create(el,cfg){
     const fm=new THREE.MeshBasicMaterial({map:stx,toneMapped:false});
     const f1=new THREE.Mesh(new THREE.PlaneGeometry(.46,.36),fm);f1.position.copy(bp0).add(new THREE.Vector3(-d*.252,0,0));f1.rotation.y=-d*Math.PI/2;sc.add(f1);
     const f2=new THREE.Mesh(new THREE.PlaneGeometry(.46,.36),fm);f2.position.copy(bp0).add(new THREE.Vector3(0,0,.252));sc.add(f2);
-    SCK.push({cv:scv,tx:stx,last:null})}
+    SCK.push({cv:scv,tx:stx,last:null});HG.push(sc.children.slice(c0).filter(o=>o.position.y>1.5).map(o=>[o,o.position.y,o.scale.y]))}
+  /* 림 높이 바꾸기 (덩크 콘테스트 11피트 림): 기둥은 늘이고 나머지는 위로 */
+  const setRim=dh=>{RH=dh;for(const g of HG)for(const [o,y,sy] of g){if(Math.abs(y-1.7)<.01){o.scale.y=sy*(3.4+dh)/3.4;o.position.y=y+dh/2}else o.position.y=y+dh}for(const N of NETS){if(N.ry0==null)N.ry0=N.ry;N.ry=N.ry0+dh}};
+  /* 덩크 콘테스트 소품: 자동차, 마스코트 */
+  let PROP=null;const setProp=(kind,at,dir)=>{if(PROP){sc.remove(PROP);PROP.traverse(o=>{if(o.geometry)o.geometry.dispose()});PROP=null}if(!kind)return;const g=new THREE.Group();
+    if(kind==='car'){const paint=M(cfg.homeCols[0],{metalness:.55,roughness:.28}),glass=M('#1b2633',{metalness:.3,roughness:.15}),tire=M('#111'),rimM=M('#c9ccd2',{metalness:.8,roughness:.3});
+      const body=new THREE.Mesh(new THREE.BoxGeometry(4.5,.62,1.82),paint);body.position.y=.56;g.add(body);const hood=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,1.78),paint);hood.position.set(-1.55,.9,0);hood.rotation.z=-.06;g.add(hood);
+      const cab=new THREE.Mesh(new THREE.BoxGeometry(2.3,.55,1.62),glass);cab.position.set(.35,1.14,0);g.add(cab);const roof=new THREE.Mesh(new THREE.BoxGeometry(1.7,.06,1.58),paint);roof.position.set(.45,1.43,0);g.add(roof);
+      for(const x of [-1.45,1.45])for(const z of [-.86,.86]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.24,18),tire);w.rotation.x=Math.PI/2;w.position.set(x,.34,z);g.add(w);const c=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.26,12),rimM);c.rotation.x=Math.PI/2;c.position.set(x,.34,z);g.add(c)}
+      for(const z of [-.6,.6]){const l=new THREE.Mesh(new THREE.BoxGeometry(.05,.12,.32),new THREE.MeshBasicMaterial({color:'#fff8d0'}));l.position.set(-2.26,.66,z);g.add(l)}
+      /* 보닛(앞쪽)이 날아가는 길 위에 오도록, 차는 길과 직각으로 */g.children.forEach(o=>o.position.x+=1.55)}
+    else{const fur=M(cfg.homeCols[0],{roughness:.85}),fur2=M(cfg.homeCols[1]||'#ffffff',{roughness:.85});
+      const board=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.3),M('#222')); board.position.y=.12;g.add(board);for(const x of [-.3,.3]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.32,14),M('#39f',{emissive:'#1a5cff',emissiveIntensity:.8}));w.rotation.x=Math.PI/2;w.position.set(x,.1,0);g.add(w)}
+      const b=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),fur);b.scale.set(1,1.15,.9);b.position.y=.68;g.add(b);const belly=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),fur2);belly.position.set(0,.64,.2);g.add(belly);
+      const h=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),fur);h.position.y=1.28;g.add(h);for(const x of [-.11,.11]){const e=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M('#fff'));e.position.set(x,1.33,.25);g.add(e);const pu=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),M('#111'));pu.position.set(x,1.33,.31);g.add(pu)}
+      for(const x of [-.22,.22]){const hn=new THREE.Mesh(new THREE.ConeGeometry(.07,.22,10),fur2);hn.position.set(x,1.58,0);g.add(hn);const a=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.3,4,8),fur);a.position.set(x*2,.75,.1);a.rotation.z=x>0?-.5:.5;g.add(a)}}
+    const p0=W3(at[0],at[1],0),p1=W3(at[0]+dir[0],at[1]+dir[1],0);g.position.copy(p0);g.rotation.y=Math.atan2(p1.x-p0.x,p1.z-p0.z)+(kind==='car'?0:Math.PI);sc.add(g);PROP=g};
   /* stands, crowd & boards */
   {const stands=new THREE.Group(),dark=new THREE.MeshStandardMaterial({color:'#16181e',roughness:.95});
    for(let r=0;r<10;r++){const st=new THREE.Mesh(new THREE.BoxGeometry(40,.5,.85),dark);st.position.set(0,.25+r*.5,-(10+r*.85));stands.add(st)}
@@ -220,7 +250,7 @@ export async function create(el,cfg){
   const blob=blobTex(),skins=cfg.skins;
   const pl=[];cfg.P.forEach((tm,ti)=>tm.forEach((p,i)=>{const cols=ti===0?cfg.homeCols:cfg.awayCols,wh=ti===0;const AJ=awayJersey(cfg.awayCols);const L=p.look||{};pl.push({src:p,m:makePlayer(sc,base,{skin:p.skin||'#8d5a3b',hairc:p.hair||'#151515',hair:L.hair??0,beard:L.beard||0,band:L.band||0,bandc:wh?cols[0]:'#ffffff',num:L.num??(i*7+3),abbr:ti===0?cfg.homeAbbr:cfg.awayAbbr,jersey:wh?'#f4f4f4':AJ[0],shorts:wh?'#f4f4f4':AJ[0],trim:wh?homeTrim(cols):AJ[1],numc:wh?homeTrim(cols):'#ffffff',socks:L.socks,shoe:L.shoe,bulk:L.bulk||1,leg:L.leg||1.1,blob,me:p.me,scale:L.scale||1,yaw:ti===0?Math.PI/2:-Math.PI/2})})}));
   const ballM=new THREE.Mesh(new THREE.SphereGeometry(.12,18,14),M('#e8742a',{roughness:.55}));sc.add(ballM);const ballS=new THREE.Mesh(new THREE.PlaneGeometry(.45,.45),new THREE.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false}));ballS.rotation.x=-Math.PI/2;ballS.position.y=.012;sc.add(ballS);
-  const HOOP=s=>W3(s>0?88.75:5.25,25,3.05);
+  const HOOP=s=>W3(s>0?88.75:5.25,25,3.05+RH);
   const camX={v:0,init:0};let lastSlam=0,camShk=0,slamK=0,flPrev=false,flS=null,lastBp=null,flId=-1,flT0=0,flHigh=false,flDur=500;let focus=0,fz=0,fSrc=null,fp=0,fMode='';const fpPos=new THREE.Vector3();let alive=true,last=performance.now(),acc=0;
   const ang=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
   function frame(now){if(!alive)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
@@ -268,8 +298,8 @@ export async function create(el,cfg){
       {const dy=ang(yaw0,m.yaw),lim=(m.shotFace?18:mvS?9:hold===s?11:6.5)*dt;if(Math.abs(dy)>lim)m.yaw=yaw0+Math.sign(dy)*lim;m.root.rotation.y=m.yaw}/* 몸 돌리는 속도 제한 */
       let rx=0,rz=0,ry=0;if(act!=='block')m.lunge=0;if(m.mcD&&m.mcR){const fw=new THREE.Vector3(Math.sin(m.yaw),0,Math.cos(m.yaw)),lf=new THREE.Vector3(fw.z,0,-fw.x);rx=(fw.x*m.mcD[1]+lf.x*m.mcD[0])*m.mcw;rz=(fw.z*m.mcD[1]+lf.z*m.mcD[0])*m.mcw}
       if(mvS){const fw=new THREE.Vector3(Math.sin(m.yaw),0,Math.cos(m.yaw)),lf=new THREE.Vector3(fw.z,0,-fw.x);rx=fw.x*mvS.root[0]+lf.x*mvS.root[1];rz=fw.z*mvS.root[0]+lf.z*mvS.root[1];ry=mvS.root[2];m.root.rotation.y=m.yaw+mvS.yaw}
-      /* 덩크: 림을 잡고 매달리는 구간엔 몸을 림 바로 앞·아래에 둠 (손이 림에 닿게) */m.dk=0;if(mvS&&/^(dunk|dunk2|toma|wind|m360|ftd|rev)$/.test(s.mv)){const kk=(now-s.mvT)/s.mvD,Hh=HOOP(cfg.dir()),toP=new THREE.Vector3(wp.x-Hh.x,0,wp.z-Hh.z);if(toP.lengthSq()<1e-4)toP.set(-cfg.dir(),0,0);toP.normalize();const rel={dunk:.6,dunk2:.6,toma:.6,wind:.62,m360:.6,ftd:.62,rev:.6}[s.mv];
-        const w=SM(.18,rel,kk)*(1-SM(.78,.9,kk));if(w>0){const sc_=m.root.scale.y,tx=Hh.x+toP.x*.34-wp.x,tz=Hh.z+toP.z*.34-wp.z,ty=Math.max(0,3.1-2.3*sc_);rx+=(tx-rx)*w;rz+=(tz-rz)*w;ry+=(ty-ry)*w;m.dk=w;m.dkE=Hh.clone().setY(3.07).add(toP.clone().multiplyScalar(.21));m.dkL=new THREE.Vector3(toP.z,0,-toP.x);m.dk2=s.mv==='dunk2'||kk>rel+.06}}
+      /* 덩크: 림을 잡고 매달리는 구간엔 몸을 림 바로 앞·아래에 둠 (손이 림에 닿게) */m.dk=0;if(mvS&&/^(dunk|dunk2|toma|wind|m360|ftd|rev|bleg|uleg|carj|hirim|rdc|w360|scorp)$/.test(s.mv)){const kk=(now-s.mvT)/s.mvD,Hh=HOOP(cfg.dir()),toP=new THREE.Vector3(wp.x-Hh.x,0,wp.z-Hh.z);if(toP.lengthSq()<1e-4)toP.set(-cfg.dir(),0,0);toP.normalize();const rel={dunk:.6,dunk2:.6,toma:.6,wind:.62,m360:.6,ftd:.62,rev:.6,bleg:.62,uleg:.62,carj:.62,hirim:.6,rdc:.62,w360:.62,scorp:.62}[s.mv];
+        const w=SM(.18,rel,kk)*(1-SM(.78,.9,kk));if(w>0){const sc_=m.root.scale.y,tx=Hh.x+toP.x*.34-wp.x,tz=Hh.z+toP.z*.34-wp.z,ty=Math.max(0,3.1+RH-2.3*sc_);rx+=(tx-rx)*w;rz+=(tz-rz)*w;ry+=(ty-ry)*w;m.dk=w;m.dkE=Hh.clone().setY(3.07+RH).add(toP.clone().multiplyScalar(.21));m.dkL=new THREE.Vector3(toP.z,0,-toP.x);m.dk2=s.mv==='dunk2'||kk>rel+.06}}
       /* 동작 전환 블렌딩: 상태가 바뀌면 직전 자세에서 0.22초 동안 부드럽게 넘어감 */
       {const lab=(mcN||'')+'|'+(mvS?s.mv:'')+'|'+(act||'')+'|'+(typeof pose==='string'?pose:'');const BL=m.bl||(m.bl=Object.values(m.bones));
        if(m.lab!==undefined&&lab!==m.lab&&m.prevQ)m.xb={q:m.prevQ.map(q=>q.clone()),t:0};m.lab=lab;
@@ -294,14 +324,14 @@ export async function create(el,cfg){
           const tgt=att?bpos.clone().add(new THREE.Vector3(0,.135,0)).sub(fw.clone().multiplyScalar(.07)):bpos.clone().setY(rel+.08);m.dhand=m.dhand?m.dhand.lerp(tgt,Math.min(1,dt*(att?40:18))):tgt;if(att)m.dhand.copy(tgt);armIK(m.bones,'Right',m.dhand)}}else m.dhand=null;m.blob.position.set(wp.x,.01,wp.z);m.blob.scale.setScalar(1-jump*.35);if(m.ring)m.ring.position.set(wp.x,.015,wp.z);if(m.arrow){m.arrow.position.set(m.root.position.x,m.root.position.y+2.45*m.root.scale.y+.12*Math.sin(now/180),m.root.position.z);m.arrow.rotation.y=now/600}}
     /* ball */
     let bp;
-    if(B.thru!=null){bp=HOOP(cfg.dir());bp.y=3.05-B.thru*2.9}
+    if(B.thru!=null){bp=HOOP(cfg.dir());bp.y=3.05+RH-B.thru*2.9}
     else if(B.fl&&B.from&&(B.dest||B.toP)&&!fDone){const DST=B.dest||[B.toP.x,B.toP.y];/* 패스 첫 프레임에도 목적지가 있도록 (공이 엉뚱한 곳으로 순간이동하던 원인) */if(!flPrev||!flS||B.fid!==flId){/* 연달아 이어지는 패스·리바운드도 새 비행은 지금 공 위치에서 시작 */flS=lastBp?lastBp.clone():null;flId=B.fid;flT0=now;flHigh=!!(lastBp&&lastBp.y>2.6);{/* 패스는 실제 패스 속도(약 12m/s)로: 선수 이동 시간과 따로 */const r0=B.toP?pl.find(o=>o.src===B.toP):null,dd=r0&&flS?r0.m.root.position.distanceTo(flS.clone().setY(r0.m.root.position.y)):0;flDur=(B.T||.5)*1000;if(r0&&!flHigh){const v=Math.min(12.5,6.5+dd*.3);flDur=Math.min(flDur,(.12+dd/v)*1000)}else if(flHigh)flDur=Math.max(flDur,Math.min(1150,(.72+dd*.03)*1000))/* 림·백보드에 맞고 튀는 공: 실제 반발 높이가 나오도록 체공 시간 */}}/* 공 비행은 3D 자체 시계로 진행 */const k=Math.min(1,(now-flT0)/Math.max(60,flDur)),a=flS&&B.hy0==null?flS.clone().setY(0):W3(B.from[0],B.from[1]);const rcv=B.toP?pl.find(o=>o.src===B.toP):null;/* 패스는 받는 선수의 실제 화면 위치로 */const b=rcv?(()=>{const r=rcv.m.root.position.clone().setY(0),d=a.clone().sub(r).setY(0);if(d.lengthSq()>1e-4)r.add(d.normalize().multiplyScalar(.38));return r})():W3(DST[0],DST[1]);/* 받는 손 앞 */const toHoop=Math.hypot(DST[0]-(cfg.dir()>0?88.75:5.25),DST[1]-25)<1.5;
-      let bb=b,h1=toHoop?3.12:(B.hy0!=null||!B.toP?.12:1.25);
-      if(toHoop&&B.miss){/* 안 들어가는 슛: 림 앞·뒤 또는 백보드에 맞음 */const Hp=HOOP(cfg.dir()),dv=cfg.dir(),kind=(B.fid*7)%3;bb=Hp.clone().setY(0);if(kind===0){bb.x-=dv*.2;h1=3.12}else if(kind===1){bb.x+=dv*.2;h1=3.14}else{bb.x+=dv*.33;h1=3.32}bb.z+=((B.fid*13)%5-2)*.04}
+      let bb=b,h1=toHoop?3.12+RH:(B.hy0!=null||!B.toP?.12:1.25);
+      if(toHoop&&B.miss){/* 안 들어가는 슛: 림 앞·뒤 또는 백보드에 맞음 */const Hp=HOOP(cfg.dir()),dv=cfg.dir(),kind=(B.fid*7)%3;bb=Hp.clone().setY(0);if(kind===0){bb.x-=dv*.2;h1=3.12+RH}else if(kind===1){bb.x+=dv*.2;h1=3.14+RH}else{bb.x+=dv*.33;h1=3.32+RH}bb.z+=((B.fid*13)%5-2)*.04}
       const h0=B.hy0!=null?B.hy0:flS?flS.y:toHoop?2.5:1.3,Ts=flDur/1000,g=9.8,
         arc=toHoop?Math.min((B.arc||6)*.32,Math.max(.18,.1+a.distanceTo(bb)*.22)):Math.min(3.2,g*Ts*Ts/8);/* 패스·리바운드·루즈볼은 실제 중력(포물선), 슛은 거리 비례 높이 */
       let kb=k;if(toHoop&&B.bank&&!B.miss){/* 뱅크샷: 백보드 네모 칸 위쪽을 맞고 림으로 */const Hp=HOOP(cfg.dir()),dv=cfg.dir(),sd=Math.sign(a.z-Hp.z)||1,bd=Hp.clone().setY(0);bd.x+=dv*.3;bd.z+=sd*.16;const KB=.8;
-        if(k<KB){const q=k/KB,ah=Math.min(arc,.12+a.distanceTo(bd)*.16);bp=a.clone().lerp(bd,q);bp.y=h0+(3.38-h0)*q+4*ah*q*(1-q);kb=-1}else{const q=(k-KB)/(1-KB);bp=bd.clone().setY(3.38).lerp(Hp.clone().setY(3.12),q);bp.y=3.38-(3.38-3.12)*q*q;kb=-1}}
+        if(k<KB){const q=k/KB,ah=Math.min(arc,.12+a.distanceTo(bd)*.16);bp=a.clone().lerp(bd,q);bp.y=h0+(3.38-h0)*q+4*ah*q*(1-q);kb=-1}else{const q=(k-KB)/(1-KB);bp=bd.clone().setY(3.38+RH).lerp(Hp.clone().setY(3.12+RH),q);bp.y=3.38+RH-.26*q*q;kb=-1}}
       if(kb>=0){bp=a.lerp(bb,k);bp.y=Math.max(.12,h0+(h1-h0)*k+4*arc*k*(1-k))}
       if(B.toP&&!toHoop&&!flHigh&&a.distanceTo(bb)<7&&(B.fid*5)%4===0){/* 바운드 패스: 바닥 찍고 손으로 */const kb=.58;bp.y=k<kb?h0-(h0-.12)*Math.pow(k/kb,1.5):.12+(h1-.12)*Math.sin((k-kb)/(1-kb)*Math.PI/2)}}
     else if(hold&&pl.find(o=>o.src===hold).m.busy){const q=pl.find(o=>o.src===hold).m;q.root.updateMatrixWorld(true);const R_=new THREE.Vector3().setFromMatrixPosition(q.bones.RightHand.matrixWorld),L_=new THREE.Vector3().setFromMatrixPosition(q.bones.LeftHand.matrixWorld),fw=new THREE.Vector3(Math.sin(q.yaw),0,Math.cos(q.yaw));bp=R_.add(L_).multiplyScalar(.5).add(fw.multiplyScalar(.09))}
@@ -343,5 +373,5 @@ export async function create(el,cfg){
     if(CROWD){const C=CROWD,t=now/1000,exc=Math.max(cfg.hype?cfg.hype():0,slamK);for(let k=0;k<40;k++){const i=(Math.random()*C.n)|0,[x,y,z,h,ph]=C.crowdY[i];const b=Math.max(0,Math.sin(t*(3+exc*4)+ph))*(.03+exc*.18);C.m.compose(new THREE.Vector3(x,y+.25*h+b,z),new THREE.Quaternion(),new THREE.Vector3(1,h,1));C.body.setMatrixAt(i,C.m);C.m.makeTranslation(x,y+.6*h+b,z);C.head.setMatrixAt(i,C.m)}C.body.instanceMatrix.needsUpdate=C.head.instanceMatrix.needsUpdate=true}
     if(globalThis.__b3cam)globalThis.__b3cam(cam,pl,cfg.ball,lastBp,THREE,HOOP(cfg.dir()));ren.render(sc,cam);requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
-  return {focus(v){focus=v?1:0},zoom(src,mode){fSrc=src||null;fMode=mode||''},dispose(){alive=false;ren.dispose();ren.domElement.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose()})},resize(){const w=el.clientWidth,h=el.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}};
+  return {rim:setRim,prop:setProp,focus(v){focus=v?1:0},zoom(src,mode){fSrc=src||null;fMode=mode||''},dispose(){alive=false;ren.dispose();ren.domElement.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose()})},resize(){const w=el.clientWidth,h=el.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}};
 }
