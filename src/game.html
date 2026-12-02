@@ -4326,13 +4326,13 @@ function rkSub(){
     const i=RK.rows.findIndex(r=>r.me&&r.name===RK.mine.name&&r.pts===RK.mine.pts);if(i>=0){RK.myRank=i+1;return rkRender()}
     const ck='rkme_'+key+'_'+RK.mine.name+RK.mine.pts,c=rcGet(ck);if(c){RK.myRank=c.r;RK.myNote=c.n||'';return rkRender()}
     const fk=key==='legend'?'score':key,v=RK.mine[fk]||0;
-    f.getCountFromServer(f.query(col,f.where(fk,'>',v))).then(s=>{RK.myRank=s.data().count+1;RK.myNote=key==='legend'?'레거시 점수 기준':'';rcSet(ck,{r:RK.myRank,n:RK.myNote});rkRender()}).catch(()=>{RK.myOut=1;rkRender()})};
+    Promise.race([f.getCountFromServer(f.query(col,f.where(fk,'>',v))),new Promise((_,r)=>setTimeout(()=>r(new Error('to')),5000))]).then(s=>{RK.myRank=s.data().count+1;RK.myNote=key==='legend'?'레거시 점수 기준':'';rcSet(ck,{r:RK.myRank,n:RK.myNote});rkRender()}).catch(()=>{RK.myOut=1;rkRender()})};
   const total=()=>{const c=rcGet('rktotal');if(c){RK.total=c.n;RK.totalMin=0;return}if(RK.exact!=null){RK.total=RK.exact;RK.totalMin=0;rcSet('rktotal',{n:RK.total});return}
     {let d=null;try{d=JSON.parse(localStorage.getItem('b2r_rktot')||'null')}catch(e){}if(d&&Date.now()-d.at<864e5){RK.total=d.n;RK.totalMin=0;return}}
     RK.totalMin=100;
     /* 개수 세기가 막히면 전체 기록을 한 번 받아서 셈 (기기마다 하루 한 번만) */
-    const scan=()=>f.getDocs(f.query(col,f.limit(20000))).then(sn=>{RK.total=sn.size;RK.totalMin=0;try{localStorage.setItem('b2r_rktot',JSON.stringify({n:sn.size,at:Date.now()}))}catch(e){}rcSet('rktotal',{n:RK.total});rkRender()}).catch(err=>console.warn('total scan',err));
-    f.getCountFromServer(col).then(s=>{RK.total=s.data().count;RK.totalMin=0;try{localStorage.setItem('b2r_rktot',JSON.stringify({n:RK.total,at:Date.now()}))}catch(e){}rcSet('rktotal',{n:RK.total});rkRender()}).catch(err=>{console.warn('count',err);scan()})};
+    const scan=()=>f.getDocs(f.query(col,f.limit(20000))).then(sn=>{RK.total=sn.size;RK.totalMin=0;if(RK.mine&&!RK.myRank){const fk=key==='legend'?'score':key,v=RK.mine[fk]||0;RK.myRank=sn.docs.filter(d=>(+((d.data()||{})[fk])||0)>v).length+1;RK.myOut=0;RK.myNote=key==='legend'?'레거시 점수 기준':''}try{localStorage.setItem('b2r_rktot',JSON.stringify({n:sn.size,at:Date.now()}))}catch(e){}rcSet('rktotal',{n:RK.total});rkRender()}).catch(err=>console.warn('total scan',err));
+    Promise.race([f.getCountFromServer(col),new Promise((_,r)=>setTimeout(()=>r(new Error('count timeout')),5000))]).then(s=>{RK.total=s.data().count;RK.totalMin=0;try{localStorage.setItem('b2r_rktot',JSON.stringify({n:RK.total,at:Date.now()}))}catch(e){}rcSet('rktotal',{n:RK.total});rkRender()}).catch(err=>{console.warn('count',err);scan()})};
   const fin=rows=>{RK.rows=rkMergeMine(rows,local).sort(sortF).slice(0,100);RK.st='ok';rkRender();total();myRank()};
   const c=rcGet('rk_'+key);if(c){fin(c.rows);return}
   RK.st='loading';rkRender();
@@ -5574,8 +5574,8 @@ async function endRkLoad(){const e=G&&G.final;if(!e||e.rk&&e.rk.v===2||!GH.db||e
     const H=hi.docs.map(d=>d.data()||{}),Dy=dy.docs.map(d=>d.data()||{}).filter(v=>!mine(v));
     let all=H.length+1,allPos=H.filter(v=>v.pos===e.pos).length+1;
     /* 3,000명보다 아래면 개수 세기로 정확한 순위 */
-    if(hi.size>=CAP){try{all=(await f.getCountFromServer(f.query(col,f.where('score','>',my)))).data().count+1}catch(err){}
-      try{allPos=(await f.getCountFromServer(f.query(col,f.where('pos','==',e.pos),f.where('score','>',my)))).data().count+1}catch(err){allPos=null}}
+    if(hi.size>=CAP){const TO=q=>Promise.race([f.getCountFromServer(q),new Promise((_,r)=>setTimeout(()=>r(new Error('to')),5000))]);try{all=(await TO(f.query(col,f.where('score','>',my)))).data().count+1}catch(err){}
+      try{allPos=(await TO(f.query(col,f.where('pos','==',e.pos),f.where('score','>',my)))).data().count+1}catch(err){allPos=null}}
     e.rk={v:2,all,allPos,day:Dy.filter(v=>(+v.score||0)>my).length+1,dayN:Dy.length+1,dayPos:Dy.filter(v=>v.pos===e.pos&&(+v.score||0)>my).length+1,dayPosN:Dy.filter(v=>v.pos===e.pos).length+1};save()}
   catch(err){console.warn('end rank',err);e.rk={err:1}}
   endRkLoad.busy=0;const el=document.getElementById('endrk');if(el)el.innerHTML=endRkHTML(e)}
