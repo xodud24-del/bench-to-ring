@@ -4200,7 +4200,7 @@ document.addEventListener('click',e=>{
 function render(){
   const app=$('#app');document.body.classList.toggle('tabs',!!(G&&!G.done&&!G.q.length));document.body.classList.toggle('noabout',!!(G||ui.wiz));
   if(!G){if(ui.wiz)return renderWizard();app.innerHTML=renderIntro();bindIntro();return}
-  if(G.done){app.innerHTML=renderEnd();ghBind();{endRkLoad();const rg=$('#reelgo');if(rg)rg.onclick=()=>playReel();const cb=$('#carbtn');if(cb)cb.onclick=()=>careerSheet(G.final);const pb=$('#pastbtn');if(pb)pb.onclick=pastSheet}if(!G.compSeen&&G.final&&G.final.comp){G.compSeen=1;save();setTimeout(compReveal,80)}else if(!G.reelSeen)setTimeout(()=>playReel(),60);$('#newg').onclick=()=>{G=null;store.set('b2r_game2',null);D=draft0();ui.wiz=0;render()};return}
+  if(G.done){app.innerHTML=renderEnd();ghBind();{endRkLoad();const rg=$('#reelgo');if(rg)rg.onclick=()=>playReel();const cb=$('#carbtn');if(cb)cb.onclick=()=>careerSheet(G.final);const pb=$('#pastbtn');if(pb)pb.onclick=pastSheet}{const showComp=()=>{if(!G.compSeen&&G.final&&G.final.comp){G.compSeen=1;save();compReveal()}};if(!G.reelSeen)setTimeout(()=>playReel(showComp),60);else setTimeout(showComp,80)}$('#newg').onclick=()=>{G=null;store.set('b2r_game2',null);D=draft0();ui.wiz=0;render()};return}
   if(G.q.length){
     const e=G.q[0];
     if(e.type==='cut'){if($('#cut').classList.contains('on')){app.innerHTML='';return}G.q.shift();reelLogCut(e.cut);save();showCut(e.cut,()=>{render()});return render()}
@@ -4328,7 +4328,11 @@ function rkSub(){
     const fk=key==='legend'?'score':key,v=RK.mine[fk]||0;
     f.getCountFromServer(f.query(col,f.where(fk,'>',v))).then(s=>{RK.myRank=s.data().count+1;RK.myNote=key==='legend'?'레거시 점수 기준':'';rcSet(ck,{r:RK.myRank,n:RK.myNote});rkRender()}).catch(()=>{RK.myOut=1;rkRender()})};
   const total=()=>{const c=rcGet('rktotal');if(c){RK.total=c.n;RK.totalMin=0;return}if(RK.exact!=null){RK.total=RK.exact;RK.totalMin=0;rcSet('rktotal',{n:RK.total});return}
-    RK.totalMin=100;f.getCountFromServer(col).then(s=>{RK.total=s.data().count;RK.totalMin=0;rcSet('rktotal',{n:RK.total});rkRender()}).catch(err=>{console.warn('count',err)})};
+    {let d=null;try{d=JSON.parse(localStorage.getItem('b2r_rktot')||'null')}catch(e){}if(d&&Date.now()-d.at<864e5){RK.total=d.n;RK.totalMin=0;return}}
+    RK.totalMin=100;
+    /* 개수 세기가 막히면 전체 기록을 한 번 받아서 셈 (기기마다 하루 한 번만) */
+    const scan=()=>f.getDocs(f.query(col,f.limit(20000))).then(sn=>{RK.total=sn.size;RK.totalMin=0;try{localStorage.setItem('b2r_rktot',JSON.stringify({n:sn.size,at:Date.now()}))}catch(e){}rcSet('rktotal',{n:RK.total});rkRender()}).catch(err=>console.warn('total scan',err));
+    f.getCountFromServer(col).then(s=>{RK.total=s.data().count;RK.totalMin=0;try{localStorage.setItem('b2r_rktot',JSON.stringify({n:RK.total,at:Date.now()}))}catch(e){}rcSet('rktotal',{n:RK.total});rkRender()}).catch(err=>{console.warn('count',err);scan()})};
   const fin=rows=>{RK.rows=rkMergeMine(rows,local).sort(sortF).slice(0,100);RK.st='ok';rkRender();total();myRank()};
   const c=rcGet('rk_'+key);if(c){fin(c.rows);return}
   RK.st='loading';rkRender();
@@ -4500,6 +4504,7 @@ function closeSheet(){const s=$('#sheet');s.classList.remove('on');s.innerHTML='
 
 /* ---------- 업데이트 내역 ---------- */
 const CHANGES=[
+ ['2.1','12월 2일',['은퇴하면 인생 다시 보기가 바로 재생되고, 끝나면 닮은 실제 선수를 알려줘요','농구화 종류가 늘었어요: 패스·리바운드·수비·블록·체력·농구 IQ 등을 올려 주는 신발','오늘 베스트 5에 오늘 은퇴한 선수가 제대로 나와요','랭킹에 지금까지 쌓인 전체 기록 수가 나와요']],
  ['2.0','11월 30일',['아주 적은 확률로 "나이를 잊은 몸"을 타고난 선수가 나와요. 이 선수는 평균보다 더 오래 뛸 수 있어요','명예의 전당 목록·베스트 5 카드를 눌러도 선수 기록을 볼 수 있어요','은퇴 화면에 내 순위: 역대·오늘, 전체·포지션별로 알려줘요','득점이 너무 적으면 정규리그 MVP를 받을 수 없어요 (빅맨은 리바운드·블록으로 일부 보완)','덩크 콘테스트: 1라운드만 건너뛰기 / 전체 건너뛰기, 상대 점수는 실제 한 덩크 난이도대로','랭킹 1·2·3위가 무대 조명 아래 금·은·동 시상대에 서요. 정장 차림으로 트로피를 들고 있어요','명예의 전당 베스트 5를 시상식 카드처럼: 역대는 금빛, 오늘은 은빛','랭킹·기록에 나오는 선수 얼굴이 가장 오래 뛴 팀 유니폼을 입어요','랭킹은 상위 100명까지 보여주고, 100위 밖이어도 내 순위와 지금까지 쌓인 전체 기록 수를 따로 알려줘요','은퇴한 뒤에도 시즌별 기록과 트로피·연도별 수상을 볼 수 있어요. 처음 화면의 "지난 선수들"에서 예전에 키운 선수 기록도 다시 볼 수 있어요','트로피 진열장이 진짜 진열장처럼 바뀌고, 시즌별 기록에 팀 로고가 나와요','랭킹이 더 빨리 뜨고, 서버가 막혀서 랭킹이 안 뜨던 문제를 줄였어요','저장에 실패한 기록은 다음에 게임을 열 때 다시 올라가요']],
  ['1.9','11월 29일',['올스타에 뽑히면 올스타 위크엔드: 덩크·3점슛 콘테스트 결승을 3D 중계로, 2K처럼 게이지 타이밍을 맞춰 직접 해요','라이벌 등장: 같은 포지션의 라이벌과 3시즌 동안 득점 대결, 이기면 평판이 올라요','인스타 탭에 새 게시물이 있으면 빨간 점이 떠요','업데이트 내역 창 추가','콘테스트 게이지 전에 3, 2, 1 카운트다운','라이벌 등장·라이벌전 결과를 두 선수 얼굴 VS 화면으로, 인스타에도 라이벌 카드','덩크 콘테스트가 4명 1라운드·결승으로 길어졌어요. 덩크 6종을 중계 화면에서 매번 직접 골라요','리버스 덩크는 림을 등지고 꽂아요. 360 토마호크는 한 바퀴 돌고, 토마호크는 공을 머리 뒤로 젖혀요','라이벌전 판정에 MVP·올-NBA 선정과 리바운드·어시스트도 반영','자유투 라인 덩크는 자유투 라인에서 높이 날아올라요','상대 선수가 어떤 덩크를 했는지 표시','은퇴하면 바로 가장 닮은 실제 농구선수 공개 (포지션·체격·강점·커리어 급을 다 따져요)']],
  ['1.8','11월 27일',['레거시 점수에 올스타·올-NBA 같은 시즌 수상이 다시 반영돼요','랭킹 정렬 오류 수정, 11월 21~27일 은퇴 기록 점수 보정','NBA MVP 순 랭킹에서 동률이면 레거시 점수 순']],
@@ -4647,6 +4652,11 @@ const GEAR=[
  ['g4','shoe',2,'블레이즈 드라이브 3',{drive:2,spd:1},1.1,6],['g5','shoe',2,'그래비티 하이',{jmp:2,blk:1},1.1,7],['g6','shoe',2,'아이언 포스트 미드',{str:2,inside:1},1.1,8],
  ['g7','shoe',3,'제로 스피드 X',{spd:3,drive:2},2.8,9],['g8','shoe',3,'스플래시 엘리트',{three:3,mid:2},2.8,10],
  ['g21','shoe',2,'어댑트 블랙 셀프레이싱',{spd:2,handle:1},1.4,0],['g22','shoe',3,'로즈 블루 하이',{three:2,jmp:2},2.6,1],['g23','shoe',2,'지그재그 라이트',{drive:2,stl:1},1.3,2],
+ ['g24','shoe',1,'플레이메이커 비전',{pass:2},.4,3],['g25','shoe',1,'마라톤 쿠션',{sta:2},.4,6],['g26','shoe',1,'미드 존 로우',{mid:2},.4,4],
+ ['g27','shoe',2,'보드맨 하이탑',{reb:2,str:1},1.1,8],['g28','shoe',2,'락다운 가드',{perD:2,stl:1},1.2,5],['g29','shoe',2,'포스트 무브 미드',{inside:2,str:1},1.2,10],
+ ['g30','shoe',2,'블록 파티',{blk:2,jmp:1},1.2,7],['g31','shoe',2,'코트 IQ 클래식',{iq:2,pass:1},1.3,9],
+ ['g32','shoe',3,'림 프로텍터 맥스',{intD:3,blk:2},2.7,7],['g33','shoe',3,'코트 비전 프로',{pass:3,handle:2},2.8,3],['g34','shoe',3,'스카이워커 에어',{jmp:3,inside:2},2.8,2],
+ ['g35','shoe',3,'올어라운드 시그니처',{spd:1,jmp:1,three:1,pass:1,perD:1,reb:1},3.2,1],['g36','shoe',3,'아이언맨 엔듀런스',{sta:3,str:2},2.6,8],
 ];
 const gearOf=id=>GEAR.find(g=>g[0]===id)||(G&&G.p&&G.p.gear&&(G.p.gear.custom||[]).find(g=>g[0]===id));
 const anm=k=>(A.find(a=>a[0]===k)||[k,k])[1];
@@ -5489,7 +5499,7 @@ function compOf(p){
   return{name:c[0],desc:c[6],pct:Math.round(clamp(97-41*(1-Math.exp(-top.d/2.6)),56,97)),why,alts:out.slice(1,3).map(o=>o.c[0]),tier}}
 /* 은퇴 직후: 닮은 실제 선수 공개 */
 function compReveal(){const cp=G.final&&G.final.comp;if(!cp){playReel();return}
-  openSheet(`<div class="cmrv"><p class="cmpe">은퇴 · 스카우팅 리포트</p><p class="cmq">${esc(G.p.name)}와 가장 닮은 선수는…</p><b class="cmpn cmpop">${esc(cp.name)}</b><p class="cmpd">${esc(cp.desc)}</p><div class="cmpb"><i style="width:${cp.pct}%"></i></div><p class="cmpp">닮은 정도 ${cp.pct}%</p><ul class="cmpw">${cp.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="sub" style="margin:10px 0 16px">비슷한 스타일: ${cp.alts.map(esc).join(', ')}</p><button class="btn" id="cmgo">인생 다시 보기</button></div>`,()=>{$('#cmgo').onclick=()=>{closeSheet();if(!G.reelSeen)playReel()}})}
+  openSheet(`<div class="cmrv"><p class="cmpe">은퇴 · 스카우팅 리포트</p><p class="cmq">${esc(G.p.name)}와 가장 닮은 선수는…</p><b class="cmpn cmpop">${esc(cp.name)}</b><p class="cmpd">${esc(cp.desc)}</p><div class="cmpb"><i style="width:${cp.pct}%"></i></div><p class="cmpp">닮은 정도 ${cp.pct}%</p><ul class="cmpw">${cp.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="sub" style="margin:10px 0 16px">비슷한 스타일: ${cp.alts.map(esc).join(', ')}</p><button class="btn" id="cmgo">${G.reelSeen?'확인':'인생 다시 보기'}</button></div>`,()=>{$('#cmgo').onclick=()=>{closeSheet();if(!G.reelSeen)playReel()}})}
 /* ---------- 지난 선수 기록 보관 (이 기기에만 저장, 서버로는 안 보냄) ---------- */
 function careerArchive(p){
   return {log:(p.log||[]).map(e=>({y:e.y,team:e.team,lg:e.lg,gp:e.gp,ppg:e.ppg,rpg:e.rpg,apg:e.apg,grade:e.grade,po:e.po,aw:(e.aw||[]).slice()})),
