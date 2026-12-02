@@ -833,8 +833,9 @@ function save(){store.set('b2r_game2',G)}
 /* 포지션에 맞는 체격이면 시작 오버롤 보너스, 안 맞으면 감점 */
 const BODY_IDEAL={PG:[189,86],SG:[195,92],SF:[201,100],PF:[206,108],C:[211,115]};
 function bodyFit(d){const b=BODY_IDEAL[d.pos];if(!b)return 0;const h=+d.h||b[0],wt=+d.wt||b[1],ws=+d.ws||h;
-  const dh=Math.abs(h-b[0]),dw=Math.abs(wt-b[1]);
-  return clamp(2-Math.max(0,dh-4)*.45-Math.max(0,dw-10)*.12+clamp((ws-h)*.15,-1,1.5),-9,3.5)}
+  /* 센터는 클수록 좋음: 기준보다 크면 감점 없이 가산, 적정 몸무게도 키에 맞춰 올라감 */
+  const tall=d.pos==='C'&&h>b[0],dh=tall?0:Math.abs(h-b[0]),dw=Math.abs(wt-(tall?b[1]+(h-b[0])*.9:b[1]));
+  return clamp(2-Math.max(0,dh-4)*.45-Math.max(0,dw-10)*.12+clamp((ws-h)*.15,-1,1.5)+(tall?Math.min(1.5,(h-b[0])*.12):0),-9,3.5)}
 const fitTxt=f=>f>=1.5?'잘 맞음':f>=-1?'보통':f>=-4?'조금 안 맞음':'안 맞음';
 function bestPos(d){const sc=POS.map(k=>[k,bodyFit({...d,pos:k})]).sort((a,b)=>b[1]-a[1]);return sc.filter(x=>x[1]>=sc[0][1]-.5).map(x=>x[0]).join(' · ')}
 function baseAttrs(d,style){
