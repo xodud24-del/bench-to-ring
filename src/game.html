@@ -2178,7 +2178,7 @@ function liveGame(cfg){
           const sp=fc([25+(wide?0:R()<.5?-1.5:1.5),4.5],s);const st=[A.x,A.y],ddx=sp[0]-st[0],ddy=sp[1]-st[1],dl=Math.hypot(ddx,ddy)||1,take=Math.max(0,dl-(far?15:pr?11.5:6.5)),tk=[st[0]+ddx/dl*take,st[1]+ddy/dl*take];
           /* 소품(자동차·마스코트)은 도약 지점과 림 사이, 림 높이는 이 덩크 동안만 */
           if(R3&&R3.prop&&pr)R3.prop(pr,[sp[0]-ddx/dl*5.4,sp[1]-ddy/dl*5.4],[ddx/dl,ddy/dl]);if(R3&&R3.rim&&dk.rim)R3.rim(dk.rim);
-          if(R3)R3.zoom(A,wide?null:'rim');
+          if(R3)R3.zoom(A,far?null:pr?'prop':'rim');
           /* 자유투 라인 덩크: 자유투 라인(림에서 약 4.5m)에서 발을 떼고 날아감 */
           await move(rt(take*.3048/8.8*1000),new Map([[A,tk]]));if(far)pops.push({s:'자유투 라인에서 점프!',x:A.x,y:A.y-3,t:55,c:'#ffffff'});if(pr)pops.push({s:pr==='car'?'자동차를 넘어서!':'마스코트를 넘어서!',x:A.x,y:A.y-3,t:55,c:'#ffffff'});if(dk.rim)pops.push({s:'림을 11피트로!',x:h[0],y:h[1]-3,t:55,c:'#ffffff'});const dur=MVT[mvn][0];MVSET(A,mvn,dur);await move(rt(dur*MVT[mvn][1]),new Map([[A,[sp[0]-ddx/dl*.6,sp[1]-ddy/dl*.6]]]));
           if(R3)R3.zoom(A,'hoop');await move(rt(make?200:260),new Map(),{pt:[h[0],h[1]],arc:1.5,miss:!make});
